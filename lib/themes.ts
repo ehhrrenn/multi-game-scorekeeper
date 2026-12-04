@@ -16,7 +16,7 @@ export const THEMES: ThemeOption[] = [
   { id: 'comic', name: 'Comic Sans Catastrophe', description: 'Primary colours, halftone dots, everything wobbles.', swatch: ['#ffe94f', '#fffef4', '#1d1db8', '#ff3b30'] },
 ];
 
-export const DEFAULT_THEME: ThemeId = 'newsprint';
+export const DEFAULT_THEME: ThemeId = 'clean';
 export const THEME_STORAGE_KEY = 'scorekeeper_theme';
 export const THEME_CHANGE_EVENT = 'scorekeeper-theme-change';
 

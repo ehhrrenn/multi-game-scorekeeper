@@ -6,6 +6,9 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { formatFirstName } from '../../lib/cloudPlayers';
 import { buildYahtzeeGraphSeries, type YahtzeeScoreEntry } from '../../lib/gameHistory';
+import PlayerIcon from './PlayerIcon';
+import { useTheme } from '../../hooks/useTheme';
+import { getPlayerIconPrefix } from '../../lib/playerIcons';
 
 // --- Types ---
 type PlayerSnapshot = {
@@ -53,6 +56,7 @@ type GameCardProps = {
 };
 
 export default function GameCard({ game, winnerIds, isComplete, canFinish, isExpanded, onToggle, onDelete, onFinish }: GameCardProps) {
+  const { theme } = useTheme();
   const router = useRouter();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [activeTab, setActiveTab] = useState<'STANDINGS' | 'GRID' | 'GRAPH'>('STANDINGS');
@@ -142,7 +146,7 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
   const handleShare = (e: React.MouseEvent) => {
     e.stopPropagation();
     const shareText = `🏆 ${game.gameName} Results:\n` + 
-      standings.map((s, i) => `${i + 1}. ${s.emoji} ${displayPlayerName(s)}: ${s.score}`).join('\n');
+      standings.map((s, i) => `${i + 1}. ${getPlayerIconPrefix(s, theme)}${displayPlayerName(s)}: ${s.score}`).join('\n');
 
     if (navigator.share) {
       navigator.share({ title: `${game.gameName} Results`, text: shareText })
@@ -170,7 +174,7 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
   };
 
   const winners = standings.filter((standing) => winnerIds.includes(standing.id));
-  const winnerNames = winners.map(w => `${w.emoji} ${displayPlayerName(w)}`).join(', ');
+  const winnerNames = winners.map(w => `${getPlayerIconPrefix(w, theme)}${displayPlayerName(w)}`).join(', ');
 
   const formattedDate = (() => {
     const parsed = new Date(game.date);
@@ -224,7 +228,7 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
               <span className="text-sm w-5 h-5 flex items-center justify-center overflow-hidden">{p.isCloudUser && p.photoURL && !p.useCustomEmoji ? (
   <Image src={p.photoURL} alt={p.name} width={20} height={20} unoptimized className="w-full h-full object-cover rounded-none" />
 ) : (
-  <span>{p.emoji || '✤'}</span>
+  <PlayerIcon player={p} />
 )}</span>
               <span className="max-w-[70px] truncate">{displayPlayerName(p)}</span>
               <span className="opacity-40 ml-0.5">|</span>
@@ -278,7 +282,7 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
                     <span className="text-xl w-7 h-7 flex items-center justify-center overflow-hidden">{p.isCloudUser && p.photoURL && !p.useCustomEmoji ? (
   <Image src={p.photoURL} alt={p.name} width={28} height={28} unoptimized className="w-full h-full object-cover rounded-none" />
 ) : (
-  <span>{p.emoji || '☞'}</span>
+  <PlayerIcon player={p} />
 )}</span>
                     <span className="font-bold text-black">{displayPlayerName(p)}</span>
                   </div>
@@ -300,7 +304,7 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
                         <div className="text-lg w-7 h-7 flex items-center justify-center overflow-hidden mx-auto">{p.isCloudUser && p.photoURL && !p.useCustomEmoji ? (
   <Image src={p.photoURL} alt={p.name} width={28} height={28} unoptimized className="w-full h-full object-cover rounded-none" />
 ) : (
-  <span>{p.emoji || '☞'}</span>
+  <PlayerIcon player={p} />
 )}</div>
                         <div className="text-[10px] font-bold uppercase text-black/55 truncate max-w-[60px] mx-auto">{displayPlayerName(p)}</div>
                       </th>
@@ -374,7 +378,7 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
                         ))}
                         {labelData.map((d, i) => (
                           <text key={`label-${i}`} x="408" y={d.targetY + 5} fontSize="12" style={{ fill: colors[i % colors.length] }} className="font-bold">
-                            {d.finalScore} {d.emoji} {(d.isCloudUser ? formatFirstName(d.name) : d.name).substring(0,6)}
+                            {d.finalScore} {getPlayerIconPrefix(d, theme)}{(d.isCloudUser ? formatFirstName(d.name) : d.name).substring(0,6)}
                           </text>
                         ))}
                       </>
@@ -389,7 +393,7 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
                       else runningTotal += (r.scores[p.id] || 0);
                       points.push(runningTotal);
                     });
-                    return { emoji: p.emoji, name: p.name, isCloudUser: p.isCloudUser, finalScore: runningTotal, points };
+                    return { id: p.id, emoji: p.emoji, name: p.name, isCloudUser: p.isCloudUser, finalScore: runningTotal, points };
                   });
                   
                   const allScores = pointsData.flatMap(d => d.points);
@@ -418,7 +422,7 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
                       {/* ADDED PLAYER NAMES TO GRAPH LABELS */}
                       {labelData.map((d, i) => (
                         <text key={`label-${i}`} x="408" y={d.targetY + 5} fontSize="12" style={{ fill: colors[i % colors.length] }} className="font-bold">
-                          {d.finalScore} {d.emoji} {(d.isCloudUser ? formatFirstName(d.name) : d.name).substring(0,6)}
+                          {d.finalScore} {getPlayerIconPrefix(d, theme)}{(d.isCloudUser ? formatFirstName(d.name) : d.name).substring(0,6)}
                         </text>
                       ))}
                     </>

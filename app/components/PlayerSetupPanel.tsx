@@ -2,6 +2,7 @@
 'use client';
 
 import React from 'react';
+import PlayerIcon from './PlayerIcon';
 
 export type SetupPlayer = {
   id: string;
@@ -63,7 +64,7 @@ export default function PlayerSetupPanel({
                 {player.isCloudUser && player.photoURL && !player.useCustomEmoji ? (
                   <img src={player.photoURL} alt={player.name} referrerPolicy="no-referrer" className="w-full h-full object-cover rounded-full" />
                 ) : (
-                  <span>{player.emoji || '☞'}</span>
+                  <PlayerIcon player={player} />
                 )}
               </span>
               {formatName(player)}
@@ -105,7 +106,7 @@ export default function PlayerSetupPanel({
                 {player.isCloudUser && player.photoURL && !player.useCustomEmoji ? (
                   <img src={player.photoURL} alt={player.name} referrerPolicy="no-referrer" className="h-full w-full object-cover rounded-none" />
                 ) : (
-                  <span>{player.emoji || '☞'}</span>
+                  <PlayerIcon player={player} />
                 )}
               </button>
               <div className="min-w-0 flex-1">

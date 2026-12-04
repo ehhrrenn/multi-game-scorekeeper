@@ -11,6 +11,7 @@ import { useGameProfilesSync } from '../../hooks/useGameProfilesSync';
 import { getWinnerIdsForRecord, isGameCompleted } from '../../lib/gameHistory';
 import { useGameState } from '../../hooks/useGameState';
 import { useAuth } from '../../hooks/useAuth';
+import PlayerIcon from '../components/PlayerIcon';
 
 // --- Types ---
 type Player = { id: string; name: string; emoji: string; photoURL?: string; isGuest?: boolean };
@@ -45,7 +46,6 @@ type PlayerStats = {
   useCustomEmoji: boolean;
 };
 
-const DINGBATS = ['☞', '✤', '✦', '✷', '✶', '✳', '✲', '✚', '✱', '✦', '✧', '✥', '❖', '✪', '✺', '✹', '✸', '⚘', '⚜', '☙'];
 
 export default function RosterPage() {
   // 1. Cloud State
@@ -227,7 +227,7 @@ return (
                     {p.isCloudUser && p.photoURL && !p.useCustomEmoji ? (
                       <Image src={p.photoURL} alt={p.name} width={56} height={56} unoptimized className="w-full h-full object-cover" />
                     ) : (
-                      <span>{DINGBATS[(p.playerId?.charCodeAt(0) ?? 0) % DINGBATS.length] || p.emoji || '☞'}</span>
+                      <PlayerIcon player={{ id: p.playerId, name: p.name, emoji: p.emoji || '☞' }} />
                     )}
                   </div>
                   

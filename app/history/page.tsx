@@ -17,6 +17,9 @@ import {
 } from '../../lib/gameHistory';
 import BottomNav from '../components/BottomNav';
 import GameCard from '../components/GameCard';
+import PlayerIcon from '../components/PlayerIcon';
+import { useTheme } from '../../hooks/useTheme';
+import { getPlayerIconPrefix } from '../../lib/playerIcons';
 
 // --- Types ---
 type PlayerSnapshot = { id: string; name: string; emoji: string; photoURL?: string; isCloudUser?: boolean; useCustomEmoji?: boolean };
@@ -33,6 +36,7 @@ type HeroStats = {
 const TIME_FILTERS: Array<'1W' | '1M' | '3M' | '6M' | '1Y' | 'ALL'> = ['1W', '1M', '3M', '6M', '1Y', 'ALL'];
 
 export default function HistoryPage() {
+  const { theme } = useTheme();
   // 1. Cloud State
   const [cloudHistory, setCloudHistory] = useState<GameRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -317,7 +321,7 @@ export default function HistoryPage() {
                   {/* Replace the complex avatar logic with a simple text-only fallback for the dropdown */}
                   {uniquePlayers.map(p => (
                     <option key={p.id} value={p.id}>
-                      {p.isCloudUser && p.photoURL && !p.useCustomEmoji ? '☞' : (p.emoji || '☞')} {p.isCloudUser ? formatFirstName(p.name) : p.name}
+                      <PlayerIcon player={p} /> {p.isCloudUser ? formatFirstName(p.name) : p.name}
                     </option>
                   ))}
                 </select>
@@ -341,7 +345,7 @@ export default function HistoryPage() {
                   {heroStats.mostWinsPlayer.photoURL ? (
                     <Image src={heroStats.mostWinsPlayer.photoURL} alt="" width={36} height={36} unoptimized className="w-full h-full object-cover" />
                   ) : (
-                    <span>{heroStats.mostWinsPlayer.emoji}</span>
+                    <PlayerIcon player={heroStats.mostWinsPlayer} />
                   )}
                 </div>
                 <div className="font-black text-2xl text-black leading-none">{heroStats.mostWinsPlayer.wins}</div>
@@ -363,7 +367,7 @@ export default function HistoryPage() {
                   {heroStats.highestWinPctPlayer.photoURL ? (
                     <Image src={heroStats.highestWinPctPlayer.photoURL} alt="" width={36} height={36} unoptimized className="w-full h-full object-cover" />
                   ) : (
-                    <span>{heroStats.highestWinPctPlayer.emoji}</span>
+                    <PlayerIcon player={heroStats.highestWinPctPlayer} />
                   )}
                 </div>
                 <div className="font-black text-2xl text-black leading-none">{heroStats.highestWinPctPlayer.pct}%</div>
@@ -452,7 +456,7 @@ export default function HistoryPage() {
 
                       {labelData.map((d, i) => (
                          <text key={`label-${d.id}`} x="408" y={d.targetY + 5} fontSize="12" className="font-bold" style={{ fill: colors[i % colors.length] }}>
-                           {d.emoji} {d.name.substring(0,6)}
+                           {getPlayerIconPrefix(d, theme)}{d.name.substring(0,6)}
                          </text>
                       ))}
                     </>

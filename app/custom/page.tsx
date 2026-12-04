@@ -16,6 +16,9 @@ import { buildCustomGameRecord, buildFarkleGameRecord, buildYahtzeeGameRecord, e
 import PlayerSetupPanel from '../components/PlayerSetupPanel';
 import ScoreEntrySheet from '../components/ScoreEntrySheet';
 import ScoreGraph from '../components/ScoreGraph';
+import PlayerIcon, { PickerIcon, PickerThemeNote } from '../components/PlayerIcon';
+import { useTheme } from '../../hooks/useTheme';
+import { getPlayerIcon, getPlayerIconPrefix } from '../../lib/playerIcons';
 
 // --- Types ---
 type Player = { id: string; name: string; emoji: string; isCloudUser?: boolean; photoURL?: string; useCustomEmoji?: boolean };
@@ -43,6 +46,7 @@ export default function CustomTracker() {
 }
 
 function CustomTrackerContent() {
+  const { theme } = useTheme();
   const [players, setPlayers] = useGameState<Player[]>('scorekeeper_players', []);
   const [globalRoster, setGlobalRoster] = useGameState<Player[]>('scorekeeper_global_roster', []);
   const [rounds, setRounds] = useGameState<Round[]>('scorekeeper_rounds', [{ roundId: 1, scores: {} }]);
@@ -304,7 +308,7 @@ const allAvailablePlayers = useMemo(() => {
   useEffect(() => {
     if (isGameOver && !hasCelebrated && currentWinner) {
       const celebrationStart = setTimeout(() => {
-        setWinnerEmoji(currentWinner.emoji);
+        setWinnerEmoji(theme === 'clean' ? '🏆' : getPlayerIcon(currentWinner, theme));
         setShowCelebration(true);
         setHasCelebrated(true);
       }, 0);
@@ -315,7 +319,7 @@ const allAvailablePlayers = useMemo(() => {
         clearTimeout(celebrationEnd);
       };
     }
-  }, [isGameOver, hasCelebrated, setHasCelebrated, currentWinner]);
+  }, [isGameOver, hasCelebrated, setHasCelebrated, currentWinner, theme]);
 
   const handleCreateGame = () => {
     const trimmed = newGameInput.trim();
@@ -488,7 +492,7 @@ const allAvailablePlayers = useMemo(() => {
       const bTotal = calculateTotal(b.id);
       return currentWinCondition === 'LOW' ? aTotal - bTotal : bTotal - aTotal;
     });
-    const scoreLines = sortedPlayers.map((p, i) => `${i + 1}. ${p.emoji} ${p.isCloudUser ? formatFirstName(p.name) : p.name}: ${calculateTotal(p.id)}`);
+    const scoreLines = sortedPlayers.map((p, i) => `${i + 1}. ${getPlayerIconPrefix(p, theme)}${p.isCloudUser ? formatFirstName(p.name) : p.name}: ${calculateTotal(p.id)}`);
     const shareText = `🏆 ${activeGameName}\n${scoreLines.join('\n')}`;
     if (navigator.share) {
       navigator.share({ title: `${activeGameName} Results`, text: shareText }).catch(() => {});
@@ -935,6 +939,7 @@ const allAvailablePlayers = useMemo(() => {
                   <h3 className="text-xl font-black text-black">Choose Emoji</h3>
                   <button onClick={() => setActiveEmojiPicker(null)} className="w-8 h-8 flex items-center justify-center bg-white border border-black/20 rounded-none text-black/70 hover:text-black active:scale-95 transition-all">✕</button>
                 </div>
+                <PickerThemeNote />
                 <div className="grid grid-cols-5 gap-3">
                   {EMOJIS.map(emoji => (
                     <button 
@@ -942,7 +947,7 @@ const allAvailablePlayers = useMemo(() => {
                       onClick={() => { updateEmoji(activeEmojiPicker, emoji); setActiveEmojiPicker(null); }}
                       className="text-3xl aspect-square flex items-center justify-center bg-white border border-black/20 hover:bg-black/5 rounded-none active:scale-90 transition-all"
                     >
-                      {emoji}
+                      <PickerIcon wingding={emoji} />
                     </button>
                   ))}
                 </div>
@@ -1019,7 +1024,7 @@ const allAvailablePlayers = useMemo(() => {
                                   {p.isCloudUser && p.photoURL && !p.useCustomEmoji ? (
                                     <Image src={p.photoURL} alt={p.name} width={40} height={40} unoptimized className="w-full h-full object-cover rounded-none" />
                                   ) : (
-                                    <span>{p.emoji || '☞'}</span>
+                                    <PlayerIcon player={p} />
                                   )}
                                 </div>
                                 <div className="text-[11px] font-black text-black uppercase tracking-wide truncate w-full text-center">

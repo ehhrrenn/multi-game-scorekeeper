@@ -16,6 +16,9 @@ import PlayerSetupPanel from '../components/PlayerSetupPanel';
 import ScoreEntrySheet from '../components/ScoreEntrySheet';
 import ScoreGraph from '../components/ScoreGraph';
 import DiceRollerSheet from '../components/DiceRollerSheet';
+import PlayerIcon, { PickerIcon, PickerThemeNote } from '../components/PlayerIcon';
+import { useTheme } from '../../hooks/useTheme';
+import { getPlayerIconPrefix } from '../../lib/playerIcons';
 
 // --- Types ---
 type Player = { id: string; name: string; emoji: string; photoURL?: string; isCloudUser?: boolean; useCustomEmoji?: boolean };
@@ -51,6 +54,7 @@ const UPPER_DICE_DINGBATS: Record<string, string> = {
 };
 
 export default function YahtzeePage() {
+  const { theme } = useTheme();
   const router = useRouter();
 
   // --- Core Game State ---
@@ -266,7 +270,7 @@ export default function YahtzeePage() {
   const handleShare = () => {
     const gameName = isTripleYahtzee ? 'Triple Yahtzee' : 'Yahtzee';
     const sortedPlayers = [...players].sort((a, b) => calcGrandTotal(b.id) - calcGrandTotal(a.id));
-    const scoreLines = sortedPlayers.map((p, i) => `${i + 1}. ${p.emoji} ${p.isCloudUser ? formatFirstName(p.name) : p.name}: ${calcGrandTotal(p.id)}`);
+    const scoreLines = sortedPlayers.map((p, i) => `${i + 1}. ${getPlayerIconPrefix(p, theme)}${p.isCloudUser ? formatFirstName(p.name) : p.name}: ${calcGrandTotal(p.id)}`);
     const shareText = `🏆 ${gameName}\n${scoreLines.join('\n')}`;
     if (navigator.share) {
       navigator.share({ title: `${gameName} Results`, text: shareText }).catch(() => {});
@@ -521,7 +525,7 @@ export default function YahtzeePage() {
                           <th key={p.id} colSpan={columnsPerPlayer} className="sticky top-0 z-20 bg-white/95 backdrop-blur-md p-3">
                             <div className="flex flex-col items-center gap-1">
                               <div className="w-10 h-10 bg-canvas border border-black/20 rounded-none flex items-center justify-center text-xl overflow-hidden">
-                                {p.isCloudUser && p.photoURL && !p.useCustomEmoji ? <Image src={p.photoURL} alt={p.name} width={40} height={40} unoptimized referrerPolicy="no-referrer" className="w-full h-full object-cover rounded-none" /> : <span>{p.emoji}</span>}
+                                {p.isCloudUser && p.photoURL && !p.useCustomEmoji ? <Image src={p.photoURL} alt={p.name} width={40} height={40} unoptimized referrerPolicy="no-referrer" className="w-full h-full object-cover rounded-none" /> : <PlayerIcon player={p} />}
                               </div>
                               <div className="text-[11px] font-black uppercase tracking-wide truncate w-full px-1 text-center text-black">{p.isCloudUser ? formatFirstName(p.name) : p.name}</div>
                               {isTripleYahtzee && (
@@ -865,6 +869,7 @@ export default function YahtzeePage() {
               <h3 className="text-xl font-black text-black">Choose Emoji</h3>
               <button onClick={() => setActiveEmojiPicker(null)} className="w-8 h-8 flex items-center justify-center bg-white border border-black/20 rounded-none text-black/70 hover:text-black active:scale-95 transition-all">✕</button>
             </div>
+            <PickerThemeNote />
             <div className="grid grid-cols-5 gap-3">
               {EMOJIS.map(emoji => (
                 <button 
@@ -872,7 +877,7 @@ export default function YahtzeePage() {
                   onClick={() => { updateEmoji(activeEmojiPicker, emoji); setActiveEmojiPicker(null); }}
                   className="text-3xl aspect-square flex items-center justify-center bg-white border border-black/20 hover:bg-black/5 rounded-none active:scale-90 transition-all"
                 >
-                  {emoji}
+                  <PickerIcon wingding={emoji} />
                 </button>
               ))}
             </div>

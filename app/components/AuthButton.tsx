@@ -7,6 +7,7 @@ import { GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, type 
 import { formatFirstName, upsertCloudPlayer } from '../../lib/cloudPlayers';
 import { useAuth } from '../../hooks/useAuth';
 import { doc, getDoc } from 'firebase/firestore';
+import PlayerIcon from './PlayerIcon';
 
 export default function AuthButton() {
   const { user, profile, loading } = useAuth();
@@ -82,7 +83,7 @@ export default function AuthButton() {
       <div className="flex items-center gap-3 bg-white border border-black/20 py-1.5 pl-1.5 pr-4 rounded-full shadow-sm">
         <div className="w-8 h-8 rounded-full border border-black/20 overflow-hidden bg-muted flex items-center justify-center text-base">
           {useCustomEmoji || !displayPhotoURL ? (
-            <span>{displayEmoji}</span>
+            <PlayerIcon player={{ id: user.uid, name: displayName, emoji: displayEmoji }} />
           ) : (
             <Image
               src={displayPhotoURL}

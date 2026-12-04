@@ -12,6 +12,7 @@ import { useGameState } from '../../../hooks/useGameState';
 import { useAuth } from '../../../hooks/useAuth';
 import BottomNav from '../../components/BottomNav';
 import GameCard, { GameRecord } from '../../components/GameCard';
+import PlayerIcon, { PickerIcon, PickerThemeNote } from '../../components/PlayerIcon';
 
 // --- Types ---
 type Player = { id: string; name: string; emoji: string; photoURL?: string; isGuest?: boolean; isCloudUser?: boolean; useCustomEmoji?: boolean };
@@ -440,7 +441,7 @@ const handleDelete = async () => {
           )}
           
           <div className="absolute -right-6 -bottom-6 text-9xl opacity-[0.04] select-none pointer-events-none">
-            {isEditing ? editEmoji : player.emoji || '✤'}
+            <PlayerIcon player={{ id: player.id, name: isEditing ? editName : player.name, emoji: isEditing ? editEmoji : player.emoji || '✤' }} />
           </div>
           
           <div className="relative z-10 flex items-center gap-5">
@@ -452,7 +453,7 @@ const handleDelete = async () => {
                 {(!editUseCustomEmoji && player.photoURL) ? (
                   <Image src={player.photoURL} alt={player.name} width={80} height={80} unoptimized className="w-20 h-20 rounded-none border border-black/20 object-cover" />
                 ) : (
-                  <>{editEmoji || '☞'}</>
+                  <PlayerIcon player={{ id: player.id, name: editName || player.name, emoji: editEmoji || '☞' }} />
                 )}
               </button>
             ) : (
@@ -460,7 +461,7 @@ const handleDelete = async () => {
                 <Image src={player.photoURL} alt={player.name} width={80} height={80} unoptimized className="w-20 h-20 rounded-none border border-black/20 object-cover" />
               ) : (
                 <div className="w-20 h-20 shrink-0 bg-white border border-black/20 rounded-none flex items-center justify-center text-4xl">
-                  {player.emoji || '✤'}
+                  <PlayerIcon player={{ ...player, emoji: player.emoji || '✤' }} />
                 </div>
               )
             )}
@@ -574,6 +575,7 @@ const handleDelete = async () => {
                     </button>
                   )}
 
+                  <PickerThemeNote />
                   <div className="grid grid-cols-5 gap-3">
                     {EMOJIS.map(emoji => (
                       <button 
@@ -581,7 +583,7 @@ const handleDelete = async () => {
                         onClick={() => { setEditEmoji(emoji); setEditUseCustomEmoji(true); setShowEmojiPicker(false); }}
                         className="text-3xl aspect-square flex items-center justify-center bg-white border border-black/20 hover:bg-black/5 rounded-none active:scale-90 transition-all"
                       >
-                        {emoji}
+                        <PickerIcon wingding={emoji} />
                       </button>
                     ))}
                   </div>

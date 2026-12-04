@@ -16,6 +16,9 @@ import PlayerSetupPanel from '../components/PlayerSetupPanel';
 import ScoreEntrySheet from '../components/ScoreEntrySheet';
 import ScoreGraph from '../components/ScoreGraph';
 import DiceRollerSheet from '../components/DiceRollerSheet';
+import PlayerIcon, { PickerIcon, PickerThemeNote } from '../components/PlayerIcon';
+import { useTheme } from '../../hooks/useTheme';
+import { getPlayerIcon, getPlayerIconPrefix } from '../../lib/playerIcons';
 
 type Player = { id: string; name: string; emoji: string; photoURL?: string; isCloudUser?: boolean; useCustomEmoji?: boolean };
 type PlayerSnapshot = Player;
@@ -38,6 +41,7 @@ function displayPlayerName(player: PlayerSnapshot): string {
 }
 
 export default function FarklePage() {
+  const { theme } = useTheme();
   const router = useRouter();
   const [phase, setPhase] = useGameState<'SETUP' | 'PLAYING'>('farkle_phase', 'SETUP');
   const [players, setPlayers] = useGameState<Player[]>('farkle_players', []);
@@ -427,7 +431,7 @@ export default function FarklePage() {
   const handleShare = () => {
     const gameName = mode === 'stealing' ? 'Farkle Stealing' : 'Farkle';
     const sortedPlayers = [...players].sort((a, b) => (totalScores[b.id] || 0) - (totalScores[a.id] || 0));
-    const scoreLines = sortedPlayers.map((p, i) => `${i + 1}. ${p.emoji} ${displayPlayerName(p)}: ${totalScores[p.id] || 0}`);
+    const scoreLines = sortedPlayers.map((p, i) => `${i + 1}. ${getPlayerIconPrefix(p, theme)}${displayPlayerName(p)}: ${totalScores[p.id] || 0}`);
     const shareText = `🏆 ${gameName}\n${scoreLines.join('\n')}`;
     if (navigator.share) {
       navigator.share({ title: `${gameName} Results`, text: shareText }).catch(() => {});
@@ -769,7 +773,7 @@ export default function FarklePage() {
   useEffect(() => {
     if (isGameComplete && !hasCelebrated && winningPlayers.length > 0) {
       const celebrationStart = setTimeout(() => {
-        setWinnerEmoji(winningPlayers[0].emoji || '🏆');
+        setWinnerEmoji(theme === 'clean' ? '🏆' : getPlayerIcon(winningPlayers[0], theme));
         setShowCelebration(true);
         setHasCelebrated(true);
       }, 0);
@@ -780,7 +784,7 @@ export default function FarklePage() {
         clearTimeout(celebrationEnd);
       };
     }
-  }, [isGameComplete, hasCelebrated, winningPlayers, setHasCelebrated]);
+  }, [isGameComplete, hasCelebrated, winningPlayers, setHasCelebrated, theme]);
 
   const rainDrops = useMemo(() => {
     const emojiSeed = winnerEmoji.codePointAt(0) || 0;
@@ -915,7 +919,7 @@ export default function FarklePage() {
                                 {player.isCloudUser && player.photoURL && !player.useCustomEmoji ? (
                                   <Image src={player.photoURL} alt={player.name} width={40} height={40} unoptimized referrerPolicy="no-referrer" className="w-full h-full object-cover rounded-none" />
                                 ) : (
-                                  <span>{player.emoji || '☞'}</span>
+                                  <PlayerIcon player={player} />
                                 )}
                               </div>
                               <div className="text-[11px] font-black text-black uppercase tracking-wide truncate w-full text-center">
@@ -1365,7 +1369,9 @@ export default function FarklePage() {
       {activeEmojiPicker && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-6">
           <div className="absolute inset-0 bg-black/45 backdrop-blur-sm animate-in fade-in" onClick={() => setActiveEmojiPicker(null)} />
-          <div className="relative grid max-w-sm grid-cols-5 gap-2 rounded-none border border-black/20 bg-panel p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+          <div className="relative max-w-sm rounded-none border border-black/20 bg-panel p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+            <PickerThemeNote />
+            <div className="grid grid-cols-5 gap-2">
             {EMOJIS.map((emoji) => (
               <button
                 key={emoji}
@@ -1375,9 +1381,10 @@ export default function FarklePage() {
                 }}
                 className="flex h-12 w-12 items-center justify-center rounded-none border border-black/20 bg-white text-2xl transition active:scale-95 hover:bg-black/5"
               >
-                {emoji}
+                <PickerIcon wingding={emoji} />
               </button>
             ))}
+          </div>
           </div>
         </div>
       )}
