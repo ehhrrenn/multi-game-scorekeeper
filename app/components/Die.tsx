@@ -57,7 +57,7 @@ export default function Die({ value, held, locked = false, animating = false, on
       disabled={disabled && !onClick}
       aria-label={`Die showing ${value}${held ? ', held' : ''}`}
       className={[
-        'relative rounded-none border-2 shadow-md transition-all select-none',
+        'ui-die relative rounded-lg border-2 shadow-md transition-all select-none',
         sizeClass,
         bgClass,
         animating ? 'animate-die-roll' : '',

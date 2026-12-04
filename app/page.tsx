@@ -239,7 +239,7 @@ export default function Home() {
       <main className="min-h-screen bg-canvas text-black pb-32 transition-colors newsprint-page">
       <div className="max-w-screen-md mx-auto pt-10 px-4 animate-in fade-in slide-in-from-bottom-2">
         {/* HERO SECTION */}
-        <div className="mb-10 border-y-2 border-black py-4">
+        <div className="ui-hero relative mb-10 border-y-2 border-black py-4">
           <h1 className="text-5xl font-black text-black tracking-tight leading-tight font-display">Scorekeeper Pro</h1>
           <p className="text-black/65 font-bold mt-2 text-lg uppercase tracking-[0.22em]">Scores Kept. Scores Settled.</p>
         </div>

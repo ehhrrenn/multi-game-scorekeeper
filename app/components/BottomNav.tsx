@@ -19,7 +19,7 @@ export default function BottomNav() {
     <div className="newsprint-nav fixed bottom-0 left-0 right-0 z-50 w-full pointer-events-none flex justify-center">
       
       {/* 💊 THE PILL - Evenly Spaced */}
-      <div className="flex items-center justify-between w-full max-w-screen-md bg-panel px-6 py-2.5 pointer-events-auto border-t border-black/25 transition-all duration-300">
+      <div className="ui-nav flex items-center justify-between w-full max-w-screen-md bg-panel px-6 py-2.5 pointer-events-auto border-t border-black/25 transition-all duration-300">
         
         <button 
           onClick={() => router.push('/')}
