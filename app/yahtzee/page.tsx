@@ -14,6 +14,7 @@ import BottomNav from '../components/BottomNav';
 import { useActiveSession } from '../../hooks/useActiveSession';
 import PlayerSetupPanel from '../components/PlayerSetupPanel';
 import ScoreEntrySheet from '../components/ScoreEntrySheet';
+import ScoreGraph from '../components/ScoreGraph';
 import DiceRollerSheet from '../components/DiceRollerSheet';
 
 // --- Types ---
@@ -393,6 +394,37 @@ export default function YahtzeePage() {
     setInputValue('');
   };
 
+  const activeCellHasScore = Boolean(activeCell) && (() => {
+    const existing = scores[activeCell!.playerId]?.[activeCell!.category]?.[activeCell!.colIndex];
+    return existing !== null && existing !== undefined;
+  })();
+
+  const handleClearCell = () => {
+    if (!activeCell) return;
+    const { playerId, category, colIndex } = activeCell;
+
+    setScores(prevScores => {
+      const playerScores = prevScores[playerId] || {};
+      const nextCategoryScores = [...(playerScores[category] || [])];
+      nextCategoryScores[colIndex] = null;
+      return {
+        ...prevScores,
+        [playerId]: {
+          ...playerScores,
+          [category]: nextCategoryScores
+        }
+      };
+    });
+    // Drop this cell from the entry log so the graph and history don't keep the old score.
+    setScoreEntries((prevEntries) => prevEntries.filter((entry) => !(
+      entry.playerId === playerId && entry.categoryId === category && entry.colIndex === colIndex
+    )));
+    setGridEditVersion((prev) => prev + 1);
+
+    setActiveCell(null);
+    setInputValue('');
+  };
+
   const calcUpperTotal = (playerId: string, colIndex: number) => UPPER_CATEGORIES.reduce((sum, cat) => sum + (scores[playerId]?.[cat.id]?.[colIndex] || 0), 0);
   const calcUpperBonus = (upperTotal: number) => upperTotal >= 63 ? 35 : 0;
   const calcLowerTotal = (playerId: string, colIndex: number) => LOWER_CATEGORIES.reduce((sum, cat) => sum + (scores[playerId]?.[cat.id]?.[colIndex] || 0), 0);
@@ -450,7 +482,7 @@ export default function YahtzeePage() {
   // ==========================================
   if (phase === 'PLAYING') {
     return (
-      <div className="min-h-screen bg-[#f6f6f2] pb-[300px] font-sans text-black">
+      <div className="min-h-screen bg-[#f6f6f2] font-sans text-black">
         <div className="fixed top-0 left-0 right-0 h-16 bg-[#f8f8f5]/95 backdrop-blur-md border-b border-black/20 z-50 flex items-center justify-between px-4 max-w-screen-md mx-auto">
           <h1 className="text-2xl font-black text-[#111] truncate pr-4 [font-family:Georgia,'Times_New_Roman',serif]">{isTripleYahtzee ? 'Triple Yahtzee' : 'Yahtzee'}</h1>
           <div className="flex items-center gap-2">
@@ -459,8 +491,8 @@ export default function YahtzeePage() {
           </div>
         </div>
 
-        <main className="max-w-screen-md mx-auto px-4 pt-16">
-          <div className="sticky top-16 z-40 bg-[#f6f6f2]/95 backdrop-blur-md pt-2 pb-3 mb-3">
+        <main className="max-w-screen-md mx-auto px-4 pt-16 flex flex-col h-[100dvh] pb-[calc(84px+env(safe-area-inset-bottom))]">
+          <div className="shrink-0 pt-2 pb-3">
             <div className="flex bg-white border border-black/20 p-1 rounded-none">
               <button onClick={() => setPlayingView('GRID')} className={`flex-1 py-2 rounded-none text-sm font-bold transition-all ${playingView === 'GRID' ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}>Score Grid</button>
               <button onClick={() => setPlayingView('GRAPH')} className={`flex-1 py-2 rounded-none text-sm font-bold transition-all ${playingView === 'GRAPH' ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}>Live Graph</button>
@@ -469,8 +501,8 @@ export default function YahtzeePage() {
 
           {playingView === 'GRID' ? (
             <>
-              <div className="bg-white border border-black/20 rounded-none overflow-hidden mb-8">
-                <div className="overflow-x-auto overflow-y-visible scrollbar-hide">
+              <div className="min-h-0 bg-white border border-black/20 rounded-none overflow-auto overscroll-contain scrollbar-hide">
+                <div>
                   <table className="w-full table-fixed min-w-max border-collapse [&_thead_th]:border [&_thead_th]:border-black/10 [&_tbody_td]:border [&_tbody_td]:border-black/10">
                     <colgroup>
                       <col className="w-24" />
@@ -482,7 +514,7 @@ export default function YahtzeePage() {
                     </colgroup>
                     <thead>
                       <tr>
-                        <th className="w-24 sticky left-0 top-0 z-30 bg-[#f6f6f2]/95 backdrop-blur-md py-3 text-xs font-bold text-black/55 uppercase tracking-wider">
+                        <th className="w-24 sticky left-0 top-0 z-40 bg-[#f6f6f2] py-3 text-xs font-bold text-black/55 uppercase tracking-wider">
                           Cat
                         </th>
                         {players.map((p) => (
@@ -590,7 +622,7 @@ export default function YahtzeePage() {
                     </tbody>
                     <tfoot className="bg-black text-white border-t border-black">
                       <tr>
-                        <td className="w-24 sticky left-0 z-10 bg-black p-4 font-black text-xs uppercase tracking-widest border-r border-white/10">
+                        <td className="w-24 sticky left-0 bottom-0 z-30 bg-black p-4 font-black text-xs uppercase tracking-widest border-r border-white/10">
                           Grand
                         </td>
                         {players.map((p) => (
@@ -601,7 +633,7 @@ export default function YahtzeePage() {
                             const grand = upTotal + bonus + lowTotal;
                             const multiplier = isTripleYahtzee ? (colIdx + 1) : 1;
                             return (
-                              <td key={`${p.id}-grand-${colIdx}`} className="w-24 p-3 text-center border-r border-white/10">
+                              <td key={`${p.id}-grand-${colIdx}`} className="w-24 p-3 text-center border-r border-white/10 sticky bottom-0 z-20 bg-black">
                                 <span className="font-black text-xl text-white">{grand * multiplier}</span>
                                 {isTripleYahtzee && <div className="text-[9px] font-bold text-white/55">({grand}x{multiplier})</div>}
                               </td>
@@ -614,8 +646,8 @@ export default function YahtzeePage() {
                 </div>
               </div>
 
-            <div className="fixed bottom-[calc(116px+env(safe-area-inset-bottom))] left-0 right-0 z-40 mx-auto w-full max-w-screen-md px-4">
-              <div className="rounded-none border border-black/20 bg-[#f6f6f2]/95 p-3 backdrop-blur-md">
+            <div className="shrink-0 mt-3">
+              <div className="rounded-none border border-black/20 bg-[#f6f6f2] p-3">
                 <div className="flex gap-2">
                   {isGameComplete && (
                     <button
@@ -636,130 +668,25 @@ export default function YahtzeePage() {
             </div>
             </>
             ) : (
-              <div className="animate-in fade-in">
-                <div className="mb-4 flex flex-wrap justify-center gap-3 border border-black/20 bg-[#fbfbf8] p-3 rounded-none">
-                  {players.map((player, index) => (
-                    <div key={player.id} className="flex items-center gap-2 border border-black/20 bg-white px-2 py-1 text-sm font-bold rounded-none">
-                      <svg width="28" height="12" viewBox="0 0 28 12" aria-hidden="true">
-                        <line
-                          x1="1"
-                          y1="6"
-                          x2="27"
-                          y2="6"
-                          stroke={graphLineStyles[index]?.stroke}
-                          strokeWidth={graphLineStyles[index]?.strokeWidth}
-                          strokeDasharray={graphLineStyles[index]?.strokeDasharray || undefined}
-                          strokeLinecap="butt"
-                        />
-                      </svg>
-                      <span>{player.isCloudUser ? formatFirstName(player.name) : player.name.split(' ')[0] || player.name}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="overflow-hidden border border-black/20 bg-white p-4 rounded-none">
-                  <svg viewBox="0 -20 480 240" className="h-auto w-full overflow-visible">
-                    {(() => {
-                      const pointsData = buildYahtzeeGraphSeries({
-                        players,
-                        scores,
-                        isTripleYahtzee,
-                        scoreEntries,
-                      }).map((d, index) => ({
-                        ...d,
-                        name: d.isCloudUser ? formatFirstName(d.name) : d.name.split(' ')[0] || d.name,
-                        color: graphLineStyles[index]?.stroke || '#111111',
-                        strokeWidth: graphLineStyles[index]?.strokeWidth || 3,
-                        strokeDasharray: graphLineStyles[index]?.strokeDasharray || '',
-                      }));
-
-                      const allScores = pointsData.flatMap((d) => d.points);
-                      const max = Math.max(...allScores, 10);
-                      const min = Math.min(...allScores, 0);
-                      const range = max - min || 1;
-                      const longestPath = Math.max(...pointsData.map((d) => d.points.length), 1);
-                      const roundCount = Math.max(longestPath - 1, 1);
-                      const xForRound = (roundNumber: number) => (roundNumber / roundCount) * 400;
-
-                      const labelData = pointsData
-                        .map((d) => ({
-                          ...d,
-                          targetY: 200 - ((d.finalScore - min) / range) * 200,
-                        }))
-                        .sort((a, b) => a.targetY - b.targetY);
-
-                      for (let i = 1; i < labelData.length; i += 1) {
-                        if (labelData[i].targetY - labelData[i - 1].targetY < 18) {
-                          labelData[i].targetY = labelData[i - 1].targetY + 18;
-                        }
-                      }
-
-                      return (
-                        <>
-                          {Array.from({ length: roundCount }, (_, idx) => idx + 1).map((roundNumber) => (
-                            <line
-                              key={`x-grid-${roundNumber}`}
-                              x1={xForRound(roundNumber)}
-                              y1="0"
-                              x2={xForRound(roundNumber)}
-                              y2="200"
-                              stroke="#d1d1cb"
-                              strokeWidth="1"
-                            />
-                          ))}
-
-                          {min < 0 && (
-                            <line
-                              x1="0"
-                              y1={200 - ((0 - min) / range) * 200}
-                              x2="400"
-                              y2={200 - ((0 - min) / range) * 200}
-                              stroke="#7a7a7a"
-                              strokeDasharray="4"
-                            />
-                          )}
-
-                          <line x1="0" y1="200" x2="400" y2="200" stroke="#6f6f69" strokeWidth="1.2" />
-
-                          {Array.from({ length: roundCount }, (_, idx) => idx + 1).map((roundNumber) => (
-                            <text
-                              key={`x-label-${roundNumber}`}
-                              x={xForRound(roundNumber)}
-                              y="216"
-                              textAnchor="middle"
-                              fill="#4a4a44"
-                              fontSize="11"
-                              fontWeight="700"
-                            >
-                              R{roundNumber}
-                            </text>
-                          ))}
-
-                          {pointsData.map((d, i) => (
-                            <polyline
-                              key={`line-${d.id}`}
-                              points={d.points
-                                .map((score, idx) => `${(idx / roundCount) * 400},${200 - ((score - min) / range) * 200}`)
-                                .join(' ')}
-                              fill="none"
-                              stroke={d.color}
-                              strokeWidth={d.strokeWidth}
-                              strokeDasharray={d.strokeDasharray || undefined}
-                              strokeLinecap="butt"
-                              strokeLinejoin="miter"
-                            />
-                          ))}
-
-                          {labelData.map((d) => (
-                            <text key={`label-${d.id}`} x="408" y={d.targetY + 5} fill={d.color} fontSize="14" fontWeight="bold">
-                              {d.name} {d.finalScore}
-                            </text>
-                          ))}
-                        </>
-                      );
-                    })()}
-                  </svg>
-                </div>
+              <div className="animate-in fade-in flex-1 min-h-0">
+                {(() => {
+                  const series = buildYahtzeeGraphSeries({
+                    players,
+                    scores,
+                    isTripleYahtzee,
+                    scoreEntries,
+                  }).map((d, index) => ({
+                    id: d.id,
+                    name: d.isCloudUser ? formatFirstName(d.name) : d.name.split(' ')[0] || d.name,
+                    color: graphLineStyles[index]?.stroke || '#111111',
+                    strokeWidth: graphLineStyles[index]?.strokeWidth || 3,
+                    strokeDasharray: graphLineStyles[index]?.strokeDasharray || '',
+                    points: d.points,
+                    finalScore: d.finalScore,
+                  }));
+                  const longestPath = Math.max(...series.map((d) => d.points.length), 1);
+                  return <ScoreGraph series={series} roundCount={Math.max(longestPath - 1, 1)} />;
+                })()}
               </div>
             )}
 
@@ -777,6 +704,7 @@ export default function YahtzeePage() {
         displayValue={inputValue || '-'}
         onSubmit={() => handleSaveScore(Number(inputValue))}
         submitDisabled={inputValue === ''}
+        onClearCell={activeCellHasScore ? handleClearCell : undefined}
       >
         {activeCell && (() => {
           const options = getScoringOptions(activeCell.category);

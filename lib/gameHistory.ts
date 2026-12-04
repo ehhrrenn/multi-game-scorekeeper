@@ -10,7 +10,14 @@ export type PlayerSnapshot = {
 };
 
 export type Round = { roundId: number; scores: Record<string, number> };
-export type GameSettings = { target: number; scoreDirection: 'UP' | 'DOWN'; endMode?: 'TARGET' | 'ROUNDS'; roundLimit?: number };
+export type GameSettings = {
+  target: number;
+  scoreDirection: 'UP' | 'DOWN';
+  endMode?: 'TARGET' | 'ROUNDS';
+  roundLimit?: number;
+  /** When a target is reached mid-round: let everyone finish the round (default) or end right away. */
+  endTiming?: 'FINISH_ROUND' | 'IMMEDIATE';
+};
 export type GameStatus = 'IN_PROGRESS' | 'COMPLETED';
 export type CompletionReason = 'TARGET_REACHED' | 'ROUND_LIMIT_REACHED' | 'MANUAL_FINISH' | 'BUILT_IN_COMPLETE';
 export type YahtzeeScoreMap = Record<string, Record<string, (number | null)[]>>;
@@ -128,6 +135,94 @@ function getTargetReachedRoundIndex(rounds: Round[], playerIds: string[], target
   }
 
   return null;
+}
+
+export type CustomGameEndState = {
+  isGameOver: boolean;
+  /** True once any player has reached the target, even if the round is still being finished. */
+  targetReached: boolean;
+  completedRounds: number;
+  completedReason?: 'TARGET_REACHED' | 'ROUND_LIMIT_REACHED';
+  winnerIds: string[];
+  totals: Record<string, number>;
+};
+
+/**
+ * Single source of truth for whether a Custom Game has ended, used by the live
+ * game screen and when building the saved record.
+ */
+export function evaluateCustomGameEnd(params: {
+  rounds: Round[];
+  playerIds: string[];
+  settings?: GameSettings;
+  winCondition?: 'HIGH' | 'LOW';
+}): CustomGameEndState {
+  const { rounds, playerIds } = params;
+  const settings = params.settings || { target: 0, scoreDirection: 'UP' as const };
+  const endMode = settings.endMode || 'TARGET';
+  const isLowWins = params.winCondition === 'LOW';
+  const scoreDirection = endMode === 'ROUNDS' ? 'UP' : settings.scoreDirection;
+  const target = settings.target || 0;
+
+  const totals: Record<string, number> = {};
+  for (const playerId of playerIds) {
+    const sum = rounds.reduce((total, round) => total + (round.scores[playerId] || 0), 0);
+    totals[playerId] = scoreDirection === 'DOWN' ? target - sum : sum;
+  }
+
+  const completedRounds = countCompletedRounds(rounds, playerIds);
+  const pickBest = (ids: string[]): string[] => {
+    if (!ids.length) {
+      return [];
+    }
+    const best = ids.reduce((acc, id) => (isLowWins ? Math.min(acc, totals[id]) : Math.max(acc, totals[id])), isLowWins ? Infinity : -Infinity);
+    return ids.filter((id) => totals[id] === best);
+  };
+
+  const notOver: CustomGameEndState = { isGameOver: false, targetReached: false, completedRounds, winnerIds: [], totals };
+
+  if (!playerIds.length) {
+    return notOver;
+  }
+
+  if (endMode === 'ROUNDS') {
+    const roundLimit = settings.roundLimit || 0;
+    if (roundLimit > 0 && completedRounds >= roundLimit) {
+      return { ...notOver, isGameOver: true, completedReason: 'ROUND_LIMIT_REACHED', winnerIds: pickBest(playerIds) };
+    }
+    return notOver;
+  }
+
+  if (target <= 0) {
+    return notOver;
+  }
+
+  const reachedIds = playerIds.filter((id) => (scoreDirection === 'DOWN' ? totals[id] <= 0 : totals[id] >= target));
+  if (!reachedIds.length) {
+    return notOver;
+  }
+
+  // The latest round anyone has scored in must be complete unless the game ends immediately.
+  let latestScoredIndex = -1;
+  rounds.forEach((round, index) => {
+    if (playerIds.some((id) => round.scores[id] !== undefined && round.scores[id] !== null)) {
+      latestScoredIndex = index;
+    }
+  });
+  const latestRoundComplete = latestScoredIndex >= 0 && completedRounds >= latestScoredIndex + 1;
+  const endsNow = settings.endTiming === 'IMMEDIATE' || latestRoundComplete;
+
+  if (!endsNow) {
+    return { ...notOver, targetReached: true };
+  }
+
+  return {
+    ...notOver,
+    isGameOver: true,
+    targetReached: true,
+    completedReason: 'TARGET_REACHED',
+    winnerIds: pickBest(reachedIds),
+  };
 }
 
 export function inferHasBuiltInEndRule(record: GameRecordLike): boolean {
@@ -328,7 +423,7 @@ export function buildCustomGameRecord(state: CustomSessionState, gameId?: string
   const finalScores: Record<string, number> = {};
   for (const player of state.players) {
     const sum = state.rounds.reduce((total, round) => total + (round.scores[player.id] || 0), 0);
-    finalScores[player.id] = settings.scoreDirection === 'DOWN' ? settings.target - sum : sum;
+    finalScores[player.id] = settings.endMode !== 'ROUNDS' && settings.scoreDirection === 'DOWN' ? settings.target - sum : sum;
   }
 
   const baseRecord: GameRecord = {
@@ -350,14 +445,16 @@ export function buildCustomGameRecord(state: CustomSessionState, gameId?: string
     winCondition: state.winCondition
   };
 
-  const target = settings.target || 0;
-  const targetReached = target > 0 && Object.values(finalScores).some((score) =>
-    settings.scoreDirection === 'DOWN' ? score <= 0 : score >= target
-  );
+  const endState = evaluateCustomGameEnd({
+    rounds: state.rounds,
+    playerIds: state.players.map((player) => player.id),
+    settings,
+    winCondition: state.winCondition
+  });
 
   return withGameLifecycle(baseRecord, {
-    markCompleted: options?.markCompleted ?? targetReached,
-    completedReason: options?.completedReason ?? (targetReached ? 'TARGET_REACHED' : undefined)
+    markCompleted: options?.markCompleted ?? endState.isGameOver,
+    completedReason: options?.completedReason ?? endState.completedReason
   });
 }
 

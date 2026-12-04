@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, useCallback } from 'react';
+import { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import type { ActiveSession } from '../../hooks/useActiveSession';
@@ -14,6 +14,7 @@ import BottomNav from '../components/BottomNav';
 import { useActiveSession } from '../../hooks/useActiveSession';
 import PlayerSetupPanel from '../components/PlayerSetupPanel';
 import ScoreEntrySheet from '../components/ScoreEntrySheet';
+import ScoreGraph from '../components/ScoreGraph';
 import DiceRollerSheet from '../components/DiceRollerSheet';
 
 type Player = { id: string; name: string; emoji: string; photoURL?: string; isCloudUser?: boolean; useCustomEmoji?: boolean };
@@ -96,16 +97,33 @@ export default function FarklePage() {
     void fetchRoster();
   }, [globalRoster]);
 
+  // Keep the turn on the same *person* when the player list is edited mid-game.
+  // (Never reset while the list is empty: on first render the saved players haven't
+  // loaded from storage yet, and resetting then wiped the saved turn on every reload.)
+  const previousPlayersRef = useRef<Player[] | null>(null);
   useEffect(() => {
+    const previousPlayers = previousPlayersRef.current;
+    previousPlayersRef.current = players;
+
     if (!players.length) {
-      setCurrentPlayerIndex(0);
       return;
+    }
+
+    if (previousPlayers && previousPlayers.length > 0 && previousPlayers !== players) {
+      const previousCurrentId = previousPlayers[currentPlayerIndex]?.id;
+      const nextIndex = previousCurrentId ? players.findIndex((player) => player.id === previousCurrentId) : -1;
+      if (nextIndex >= 0) {
+        if (nextIndex !== currentPlayerIndex) {
+          setCurrentPlayerIndex(nextIndex);
+        }
+        return;
+      }
     }
 
     if (currentPlayerIndex >= players.length) {
       setCurrentPlayerIndex(players.length - 1);
     }
-  }, [currentPlayerIndex, players.length, setCurrentPlayerIndex]);
+  }, [currentPlayerIndex, players, setCurrentPlayerIndex]);
 
   useEffect(() => {
     if (!hasInProgressGame) {
@@ -722,6 +740,28 @@ export default function FarklePage() {
     setEntryMode('quick');
   };
 
+  const activeCellHasScore = activeCell ? getRoundScore(activeCell.playerId, activeCell.roundIndex) !== null : false;
+
+  // Empties a saved cell. Whose turn it is stays where it is.
+  const clearActiveCell = () => {
+    if (!activeCell) {
+      return;
+    }
+
+    const { playerId, roundIndex } = activeCell;
+    setScores((prev) => {
+      const nextPlayerScores = { ...(prev[playerId] || {}) };
+      delete nextPlayerScores[String(roundIndex)];
+      return { ...prev, [playerId]: nextPlayerScores };
+    });
+    setGridEditVersion((prev) => prev + 1);
+
+    setActiveCell(null);
+    setAcceptedStolenScore(null);
+    setInputValue('0');
+    setEntryMode('quick');
+  };
+
   const incrementInput = (amount: number) => {
     setInputValue((prev) => String((Number.parseInt(prev || '0', 10) || 0) + amount));
   };
@@ -799,7 +839,7 @@ export default function FarklePage() {
 
   if (phase === 'PLAYING') {
     return (
-      <div className="min-h-screen bg-[#f6f6f2] pb-[320px] font-sans text-black">
+      <div className="min-h-screen bg-[#f6f6f2] font-sans text-black">
         {showCelebration && (
           <div className="fixed inset-0 z-[120] pointer-events-none overflow-hidden">
             <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-500 flex items-center justify-center">
@@ -843,8 +883,8 @@ export default function FarklePage() {
           </div>
         </div>
 
-        <main className="max-w-screen-md mx-auto px-4 pt-16">
-          <div className="sticky top-16 z-40 bg-[#f6f6f2]/95 backdrop-blur-md pt-2 pb-3 mb-3">
+        <main className="max-w-screen-md mx-auto px-4 pt-16 flex flex-col h-[100dvh] pb-[calc(84px+env(safe-area-inset-bottom))]">
+          <div className="shrink-0 pt-2 pb-3">
             <div className="flex bg-white border border-black/20 p-1 rounded-none">
               <button onClick={() => setPlayingView('GRID')} className={`flex-1 py-2 rounded-none text-sm font-bold transition-all ${playingView === 'GRID' ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}>Score Grid</button>
               <button onClick={() => setPlayingView('GRAPH')} className={`flex-1 py-2 rounded-none text-sm font-bold transition-all ${playingView === 'GRAPH' ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}>Live Graph</button>
@@ -852,8 +892,8 @@ export default function FarklePage() {
           </div>
 
           {playingView === 'GRID' ? (
-            <div className="bg-white border border-black/20 rounded-none overflow-hidden mb-6">
-              <div className="overflow-x-auto overflow-y-visible scrollbar-hide">
+            <div className="min-h-0 bg-white border border-black/20 rounded-none overflow-auto overscroll-contain scrollbar-hide">
+              <div>
                 <table className="w-full table-fixed min-w-max border-collapse [&_thead_th]:border [&_thead_th]:border-black/10 [&_tbody_td]:border [&_tbody_td]:border-black/10">
                   <colgroup>
                     <col className="w-16" />
@@ -863,13 +903,13 @@ export default function FarklePage() {
                   </colgroup>
                   <thead>
                     <tr>
-                      <th className="w-16 sticky left-0 top-0 z-30 bg-[#f6f6f2]/95 backdrop-blur-md py-3 text-xs font-bold text-black/55 uppercase tracking-wider">
+                      <th className="w-16 sticky left-0 top-0 z-40 bg-[#f6f6f2] py-3 text-xs font-bold text-black/55 uppercase tracking-wider">
                         Rnd
                       </th>
                       {players.map((player, index) => {
                         const isCurrentPlayer = index === currentPlayerIndex && !isGameComplete;
                         return (
-                          <th key={player.id} className={`w-28 sticky top-0 z-20 backdrop-blur-md p-3 ${isCurrentPlayer ? 'bg-black/5' : 'bg-white/95'}`}>
+                          <th key={player.id} className={`w-28 sticky top-0 z-20 p-3 ${isCurrentPlayer ? 'bg-[#ededea]' : 'bg-white'}`}>
                             <div className="flex flex-col items-center gap-1">
                               <div className="w-10 h-10 bg-[#f6f6f2] border border-black/20 rounded-none flex items-center justify-center text-xl overflow-hidden">
                                 {player.isCloudUser && player.photoURL && !player.useCustomEmoji ? (
@@ -920,12 +960,12 @@ export default function FarklePage() {
                   </tbody>
                   <tfoot className="bg-black text-white border-t border-black">
                     <tr>
-                      <td className="w-16 p-4 font-bold border-r border-white/10 text-xs uppercase opacity-60 text-center sticky left-0 z-10 bg-black">Tot</td>
+                      <td className="w-16 p-4 font-bold border-r border-white/10 text-xs uppercase text-white/60 text-center sticky left-0 bottom-0 z-30 bg-black">Tot</td>
                       {players.map((player) => {
                         const total = totalScores[player.id] || 0;
                         const hasWon = isGameComplete && total === highestTotal;
                         return (
-                          <td key={`${player.id}-total`} className={`w-28 p-4 text-center text-xl font-black ${hasWon ? 'text-white' : ''}`}>
+                          <td key={`${player.id}-total`} className={`w-28 p-4 text-center text-xl font-black sticky bottom-0 z-20 bg-black ${hasWon ? 'text-white' : ''}`}>
                             {total}
                           </td>
                         );
@@ -936,140 +976,34 @@ export default function FarklePage() {
               </div>
             </div>
           ) : (
-            <div className="animate-in fade-in mb-6">
-              <div className="mb-4 flex flex-wrap justify-center gap-3 border border-black/20 bg-[#fbfbf8] p-3 rounded-none">
-                {players.map((player, index) => (
-                  <div key={player.id} className="flex items-center gap-2 border border-black/20 bg-white px-2 py-1 text-sm font-bold rounded-none">
-                    <svg width="28" height="12" viewBox="0 0 28 12" aria-hidden="true">
-                      <line
-                        x1="1"
-                        y1="6"
-                        x2="27"
-                        y2="6"
-                        stroke={graphLineStyles[index]?.stroke}
-                        strokeWidth={graphLineStyles[index]?.strokeWidth}
-                        strokeDasharray={graphLineStyles[index]?.strokeDasharray || undefined}
-                        strokeLinecap="butt"
-                      />
-                    </svg>
-                    <span>{displayPlayerName(player)}</span>
-                  </div>
-                ))}
-              </div>
+            <div className="animate-in fade-in flex-1 min-h-0">
+              <ScoreGraph
+                roundCount={Math.max(visibleRoundCount, 1)}
+                series={players.map((player, index) => {
+                  const roundCount = Math.max(visibleRoundCount, 1);
+                  let runningTotal = 0;
+                  const points = [0];
+                  for (let roundIndex = 0; roundIndex < roundCount; roundIndex += 1) {
+                    runningTotal += getRoundScore(player.id, roundIndex) ?? 0;
+                    points.push(runningTotal);
+                  }
 
-              <div className="overflow-hidden border border-black/20 bg-white p-4 rounded-none">
-                <svg viewBox="0 -20 480 240" className="h-auto w-full overflow-visible">
-                  {(() => {
-                    const roundCount = Math.max(visibleRoundCount, 1);
-                    const xForRound = (roundNumber: number) => (roundNumber / roundCount) * 400;
-                    const pointsData = players.map((player, index) => {
-                      let runningTotal = 0;
-                      const points = [0];
-                      for (let roundIndex = 0; roundIndex < roundCount; roundIndex += 1) {
-                        const roundScore = getRoundScore(player.id, roundIndex);
-                        runningTotal += roundScore ?? 0;
-                        points.push(runningTotal);
-                      }
-
-                      return {
-                        name: displayPlayerName(player),
-                        color: graphLineStyles[index]?.stroke || '#111111',
-                        strokeWidth: graphLineStyles[index]?.strokeWidth || 3,
-                        strokeDasharray: graphLineStyles[index]?.strokeDasharray || '',
-                        finalScore: runningTotal,
-                        points,
-                      };
-                    });
-
-                    const allScores = pointsData.flatMap((d) => d.points);
-                    const max = Math.max(...allScores, 10);
-                    const min = Math.min(...allScores, 0);
-                    const range = max - min || 1;
-
-                    const labelData = pointsData
-                      .map((d) => ({
-                        ...d,
-                        targetY: 200 - ((d.finalScore - min) / range) * 200,
-                      }))
-                      .sort((a, b) => a.targetY - b.targetY);
-
-                    for (let i = 1; i < labelData.length; i += 1) {
-                      if (labelData[i].targetY - labelData[i - 1].targetY < 18) {
-                        labelData[i].targetY = labelData[i - 1].targetY + 18;
-                      }
-                    }
-
-                    return (
-                      <>
-                        {Array.from({ length: roundCount }, (_, idx) => idx + 1).map((roundNumber) => (
-                          <line
-                            key={`x-grid-${roundNumber}`}
-                            x1={xForRound(roundNumber)}
-                            y1="0"
-                            x2={xForRound(roundNumber)}
-                            y2="200"
-                            stroke="#d1d1cb"
-                            strokeWidth="1"
-                          />
-                        ))}
-
-                        {min < 0 && (
-                          <line
-                            x1="0"
-                            y1={200 - ((0 - min) / range) * 200}
-                            x2="400"
-                            y2={200 - ((0 - min) / range) * 200}
-                            stroke="#7a7a7a"
-                            strokeDasharray="4"
-                          />
-                        )}
-
-                        <line x1="0" y1="200" x2="400" y2="200" stroke="#6f6f69" strokeWidth="1.2" />
-
-                        {Array.from({ length: roundCount }, (_, idx) => idx + 1).map((roundNumber) => (
-                          <text
-                            key={`x-label-${roundNumber}`}
-                            x={xForRound(roundNumber)}
-                            y="216"
-                            textAnchor="middle"
-                            fill="#4a4a44"
-                            fontSize="11"
-                            fontWeight="700"
-                          >
-                            R{roundNumber}
-                          </text>
-                        ))}
-
-                        {pointsData.map((d, i) => (
-                          <polyline
-                            key={`line-${i}`}
-                            points={d.points
-                              .map((score, idx) => `${(idx / roundCount) * 400},${200 - ((score - min) / range) * 200}`)
-                              .join(' ')}
-                            fill="none"
-                            stroke={d.color}
-                            strokeWidth={d.strokeWidth}
-                            strokeDasharray={d.strokeDasharray || undefined}
-                            strokeLinecap="butt"
-                            strokeLinejoin="miter"
-                          />
-                        ))}
-
-                        {labelData.map((d, i) => (
-                          <text key={`label-${i}`} x="408" y={d.targetY + 5} fill={d.color} fontSize="14" fontWeight="bold">
-                            {d.name} {d.finalScore}
-                          </text>
-                        ))}
-                      </>
-                    );
-                  })()}
-                </svg>
-              </div>
+                  return {
+                    id: player.id,
+                    name: displayPlayerName(player),
+                    color: graphLineStyles[index]?.stroke || '#111111',
+                    strokeWidth: graphLineStyles[index]?.strokeWidth || 3,
+                    strokeDasharray: graphLineStyles[index]?.strokeDasharray || '',
+                    finalScore: runningTotal,
+                    points,
+                  };
+                })}
+              />
             </div>
           )}
 
-          <div className="fixed bottom-[calc(116px+env(safe-area-inset-bottom))] left-0 right-0 z-40 mx-auto w-full max-w-screen-md px-4">
-            <div className="rounded-none border border-black/20 bg-[#f6f6f2]/95 p-3 backdrop-blur-md">
+          <div className="shrink-0 mt-3">
+            <div className="rounded-none border border-black/20 bg-[#f6f6f2] p-3">
               <div className="flex gap-2">
                 {!isGameComplete && currentPlayer && (
                   <button
@@ -1188,6 +1122,7 @@ export default function FarklePage() {
           validationMessage={validationMessage}
           validLabel="Valid Farkle total"
           onSubmit={saveScore}
+          onClearCell={activeCellHasScore ? clearActiveCell : undefined}
           submitDisabled={!isScoreValid}
           headerExtra={
             acceptedStolenScore !== null ? (

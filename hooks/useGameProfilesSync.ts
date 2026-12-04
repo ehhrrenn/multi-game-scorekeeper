@@ -24,6 +24,7 @@ function serializeProfiles(profiles: GameProfile[]): string {
       endMode: profile.endMode,
       target: profile.target,
       roundLimit: profile.roundLimit,
+      endTiming: profile.endTiming,
       createdAt: profile.createdAt,
       lastModified: profile.lastModified
     }))

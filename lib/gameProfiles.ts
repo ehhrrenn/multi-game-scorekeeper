@@ -4,6 +4,7 @@ import type { GameRecord } from './gameHistory';
 export type WinCondition = 'HIGH' | 'LOW';
 export type ScoreDirection = 'UP' | 'DOWN';
 export type EndMode = 'TARGET' | 'ROUNDS';
+export type EndTiming = 'FINISH_ROUND' | 'IMMEDIATE';
 
 export type GameProfile = {
   name: string;
@@ -12,6 +13,7 @@ export type GameProfile = {
   endMode: EndMode;
   target: number;
   roundLimit: number;
+  endTiming: EndTiming;
   createdAt: string;
   lastModified: string;
 };
@@ -29,6 +31,7 @@ export const DEFAULT_GAME_PROFILE: GameProfile = {
   endMode: 'TARGET',
   target: 0,
   roundLimit: 0,
+  endTiming: 'FINISH_ROUND',
   createdAt: '',
   lastModified: ''
 };
@@ -49,6 +52,10 @@ function normalizeEndMode(value: unknown): EndMode {
   return value === 'ROUNDS' ? 'ROUNDS' : 'TARGET';
 }
 
+function normalizeEndTiming(value: unknown): EndTiming {
+  return value === 'IMMEDIATE' ? 'IMMEDIATE' : 'FINISH_ROUND';
+}
+
 function normalizePositiveInt(value: unknown): number {
   const parsed = Number.parseInt(String(value ?? ''), 10);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
@@ -66,6 +73,7 @@ export function normalizeGameProfile(input: Partial<GameProfile> & { name?: stri
     endMode: normalizeEndMode(input.endMode),
     target: normalizePositiveInt(input.target),
     roundLimit: normalizePositiveInt(input.roundLimit),
+    endTiming: normalizeEndTiming(input.endTiming),
     createdAt,
     lastModified
   };
@@ -125,6 +133,7 @@ export function deriveGameProfileFromRecord(record: GameRecord): GameProfile | n
     endMode: settings?.endMode || 'TARGET',
     target: settings?.target || 0,
     roundLimit: settings?.roundLimit || 0,
+    endTiming: settings?.endTiming || 'FINISH_ROUND',
     createdAt: record.date,
     lastModified: record.completedAt || record.date
   });
