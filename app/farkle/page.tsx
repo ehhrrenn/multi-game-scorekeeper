@@ -19,6 +19,7 @@ import DiceRollerSheet from '../components/DiceRollerSheet';
 import PlayerIcon, { PickerIcon, PickerThemeNote } from '../components/PlayerIcon';
 import { useTheme } from '../../hooks/useTheme';
 import { getPlayerIcon, getPlayerIconPrefix } from '../../lib/playerIcons';
+import ThemeIcon from '../components/ThemeIcon';
 
 type Player = { id: string; name: string; emoji: string; photoURL?: string; isCloudUser?: boolean; useCustomEmoji?: boolean };
 type PlayerSnapshot = Player;
@@ -882,7 +883,7 @@ export default function FarklePage() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => setShowDiceRoller(true)} className="h-10 px-3 bg-white border border-black/20 text-black rounded-none flex items-center justify-center text-sm font-bold active:scale-95 transition gap-1.5"><span className="text-xl leading-none">⚂</span> <span>Roll Dice</span></button>
+            <button onClick={() => setShowDiceRoller(true)} className="h-10 px-3 bg-white border border-black/20 text-black rounded-none flex items-center justify-center text-sm font-bold active:scale-95 transition gap-1.5"><span className="text-xl leading-none"><ThemeIcon name="dice" /></span> <span>Roll Dice</span></button>
             <button onClick={() => setPhase('SETUP')} className="h-10 px-3 bg-white border border-black/20 text-black rounded-none flex items-center justify-center text-sm font-bold active:scale-95 transition">Game Setup</button>
           </div>
         </div>
@@ -951,7 +952,7 @@ export default function FarklePage() {
                               {score !== null ? (
                                 <div className="flex flex-col items-center justify-center gap-1">
                                   <span className={`text-xl font-black ${isBust ? 'text-black/70' : 'text-black'}`}>{score}</span>
-                                  {isBust && <span className="text-lg leading-none">💥</span>}
+                                  {isBust && <span className="text-lg leading-none"><ThemeIcon name="bust" /></span>}
                                 </div>
                               ) : (
                                 <span className={`text-xl font-black ${isCurrent ? 'text-black' : 'text-black/20'}`}>{isCurrent ? '•' : '-'}</span>
@@ -1199,7 +1200,7 @@ export default function FarklePage() {
               onClick={() => setInputValue((prev) => (prev.length <= 1 ? '0' : prev.slice(0, -1)))}
               className="border border-black/20 bg-muted py-3 text-xl font-black text-black transition-colors active:bg-black active:text-white"
             >
-              ⌫
+              <ThemeIcon name="backspace" />
             </button>
           </div>
         </ScoreEntrySheet>
@@ -1244,7 +1245,7 @@ export default function FarklePage() {
           disabled={players.length === 0}
           className={`disabled:bg-black/10 disabled:text-black/40 px-5 h-10 rounded-none font-bold active:scale-95 transition-all flex items-center justify-center text-sm border ${Object.keys(scores).length > 0 ? 'bg-black text-white border-black' : 'bg-white text-black border-black/25'}`}
         >
-          {Object.keys(scores).length > 0 ? '▸ Resume Game' : '✦ Start Game'}
+          {Object.keys(scores).length > 0 ? <><ThemeIcon name="go" /> Resume Game</> : <><ThemeIcon name="start" /> Start Game</>}
         </button>
       </div>
 
@@ -1358,7 +1359,7 @@ export default function FarklePage() {
                     autoFocus
                   />
                   <button onClick={() => void addPlayer()} className="rounded-none border border-black/30 bg-black px-5 font-bold text-white active:scale-95 transition">Add</button>
-                  <button onClick={() => setIsCreatingPlayer(false)} className="rounded-none border border-black/20 bg-white px-4 font-bold text-black">✕</button>
+                  <button onClick={() => setIsCreatingPlayer(false)} className="rounded-none border border-black/20 bg-white px-4 font-bold text-black"><ThemeIcon name="close" /></button>
                 </div>
               </div>
             ) : undefined

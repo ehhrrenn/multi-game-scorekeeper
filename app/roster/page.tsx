@@ -12,6 +12,7 @@ import { getWinnerIdsForRecord, isGameCompleted } from '../../lib/gameHistory';
 import { useGameState } from '../../hooks/useGameState';
 import { useAuth } from '../../hooks/useAuth';
 import PlayerIcon from '../components/PlayerIcon';
+import ThemeIcon from '../components/ThemeIcon';
 
 // --- Types ---
 type Player = { id: string; name: string; emoji: string; photoURL?: string; isGuest?: boolean };
@@ -235,7 +236,7 @@ return (
                   <div className="flex-1 min-w-0">
                     <div className="text-lg font-black flex items-center gap-2 truncate font-display">
                       <span className="truncate">{p.isCloudUser ? formatFirstName(p.name) : p.name}</span>
-                      {p.isCloudUser && <span className="text-xs flex-shrink-0 text-black/55">◈</span>}
+                      {p.isCloudUser && <span className="text-xs flex-shrink-0 text-black/55"><ThemeIcon name="cloud" /></span>}
                     </div>
                     <div className="text-xs text-black/55 font-bold truncate uppercase tracking-[0.12em]">
                       {p.gamesPlayed} games • {p.wins} wins • {(p.winRate * 100).toFixed(0)}%
@@ -244,7 +245,7 @@ return (
                   
                   {/* Native iOS Chevron to imply clickability */}
                   <div className="text-black/35 pl-2 text-xl font-black">
-                    ▸
+                    <ThemeIcon name="go" />
                   </div>
                 </div>
 

@@ -13,6 +13,7 @@ import { useAuth } from '../../../hooks/useAuth';
 import BottomNav from '../../components/BottomNav';
 import GameCard, { GameRecord } from '../../components/GameCard';
 import PlayerIcon, { PickerIcon, PickerThemeNote } from '../../components/PlayerIcon';
+import ThemeIcon from '../../components/ThemeIcon';
 
 // --- Types ---
 type Player = { id: string; name: string; emoji: string; photoURL?: string; isGuest?: boolean; isCloudUser?: boolean; useCustomEmoji?: boolean };
@@ -337,7 +338,7 @@ const handleDelete = async () => {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
           <div className="absolute inset-0 bg-black/60 animate-in fade-in" onClick={() => setShowDeleteConfirm(false)} />
           <div className="relative w-full max-w-sm bg-panel border border-black/20 rounded-none p-8 animate-in zoom-in-95 duration-200">
-            <div className="text-4xl text-center mb-4">✕</div>
+            <div className="text-4xl text-center mb-4"><ThemeIcon name="trash" /></div>
             <h3 className="text-2xl font-black mb-2 text-black text-center uppercase tracking-[0.04em] font-display">Delete Player?</h3>
             <p className="text-black/70 text-center mb-8 leading-relaxed font-semibold">
               This will permanently remove <span className="font-bold text-black">{player.isCloudUser ? formatFirstName(player.name) : player.name}</span> from the roster, but their history will remain safe in the vault.
@@ -398,7 +399,7 @@ const handleDelete = async () => {
           {/* Admin Context Menu */}
           {isAdmin && !player.isCloudUser && (
             <button onClick={handleOpenMergeModal} className="w-10 h-10 flex items-center justify-center bg-white text-black rounded-none border border-black/20 text-sm font-bold active:translate-y-px transition">
-              ❖
+              <ThemeIcon name="players" />
             </button>
           )}
 
@@ -409,8 +410,8 @@ const handleDelete = async () => {
             </>
           ) : (
             <>
-              <button onClick={handleEditClick} className="w-10 h-10 flex items-center justify-center bg-white text-black rounded-none border border-black/20 text-lg active:translate-y-px transition">✎</button>
-              <button onClick={() => setShowDeleteConfirm(true)} className="w-10 h-10 flex items-center justify-center bg-white text-black rounded-none border border-black/20 text-lg active:translate-y-px transition">✕</button>
+              <button onClick={handleEditClick} className="w-10 h-10 flex items-center justify-center bg-white text-black rounded-none border border-black/20 text-lg active:translate-y-px transition"><ThemeIcon name="edit" /></button>
+              <button onClick={() => setShowDeleteConfirm(true)} className="w-10 h-10 flex items-center justify-center bg-white text-black rounded-none border border-black/20 text-lg active:translate-y-px transition"><ThemeIcon name="trash" /></button>
             </>
           )}
         </div>
@@ -483,17 +484,17 @@ const handleDelete = async () => {
 
           <div className="grid grid-cols-3 gap-3 mt-6 border-t border-black/20 pt-6">
              <div className="text-center">
-                <div className="text-2xl mb-1">✶</div>
+                <div className="text-2xl mb-1"><ThemeIcon name="played" /></div>
                 <div className="font-black text-xl text-black">{stats.gamesPlayed}</div>
                 <div className="text-[9px] font-bold text-black/55 uppercase tracking-widest">Games</div>
              </div>
              <div className="text-center border-l border-black/10">
-                <div className="text-2xl mb-1">✪</div>
+                <div className="text-2xl mb-1"><ThemeIcon name="wins" /></div>
                 <div className="font-black text-xl text-black">{stats.wins}</div>
                 <div className="text-[9px] font-bold text-black/55 uppercase tracking-widest">Wins</div>
              </div>
              <div className="text-center border-l border-black/10">
-                <div className="text-2xl mb-1">✕</div>
+                <div className="text-2xl mb-1"><ThemeIcon name="losses" /></div>
                 <div className="font-black text-xl text-black">{stats.lastPlaces}</div>
                 <div className="text-[9px] font-bold text-black/55 uppercase tracking-widest">Last Place</div>
              </div>
@@ -559,7 +560,7 @@ const handleDelete = async () => {
                 <div className="bg-panel border border-black/20 rounded-none p-6 w-full max-w-sm animate-in zoom-in-95 duration-200">
                   <div className="flex justify-between items-center mb-4">
                     <h3 className="text-xl font-black text-black">Choose Emoji</h3>
-                    <button onClick={() => setShowEmojiPicker(false)} className="w-8 h-8 flex items-center justify-center bg-white border border-black/20 rounded-none text-black/70 hover:text-black active:scale-95 transition-all">✕</button>
+                    <button onClick={() => setShowEmojiPicker(false)} className="w-8 h-8 flex items-center justify-center bg-white border border-black/20 rounded-none text-black/70 hover:text-black active:scale-95 transition-all"><ThemeIcon name="close" /></button>
                   </div>
                   
                   {/* INJECTED: Revert to Photo Button */}
@@ -571,7 +572,7 @@ const handleDelete = async () => {
                       }}
                       className="w-full mb-4 py-3 bg-white text-black font-bold rounded-none flex items-center justify-center gap-2 border border-black/20 transition-all active:scale-95"
                     >
-                      <span>🖼️</span> Use Google Photo
+                      <ThemeIcon name="photo" /> Use Google Photo
                     </button>
                   )}
 

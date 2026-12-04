@@ -11,6 +11,7 @@ import {
   type SharedNoteItem,
   writeLocalSharedNotes,
 } from '../../lib/sharedNotes';
+import ThemeIcon from '../components/ThemeIcon';
 
 export default function NotesPage() {
   const [notes, setNotes] = useState<SharedNoteItem[]>(() => (db ? [] : readLocalSharedNotes()));
@@ -150,7 +151,7 @@ export default function NotesPage() {
                   onClick={() => void toggleNote(note.id)}
                   className={`flex h-8 w-8 items-center justify-center border text-sm font-black transition-colors active:bg-black active:text-white ${note.checked ? 'border-black bg-black text-white' : 'border-black/25 bg-canvas text-transparent'}`}
                 >
-                  ✓
+                  {note.checked && <ThemeIcon name="check" />}
                 </button>
                 <p className={`flex-1 font-bold ${note.checked ? 'text-black/40 line-through' : 'text-black'}`}>
                   {note.text}
@@ -160,7 +161,7 @@ export default function NotesPage() {
                   className="h-9 w-9 border border-black/20 bg-muted text-black font-black transition-colors active:bg-black active:text-white"
                   aria-label="Delete note"
                 >
-                  ✕
+                  <ThemeIcon name="close" />
                 </button>
               </div>
             ))}

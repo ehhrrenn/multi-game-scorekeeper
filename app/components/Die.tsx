@@ -2,6 +2,7 @@
 'use client';
 
 import React from 'react';
+import ThemeIcon from './ThemeIcon';
 
 type PipPosition = 'tl' | 'tc' | 'tr' | 'ml' | 'mc' | 'mr' | 'bl' | 'bc' | 'br';
 
@@ -74,7 +75,7 @@ export default function Die({ value, held, locked = false, animating = false, on
       ))}
       {held && !locked && (
         <span className="absolute -top-2 -right-2 bg-accent text-white text-[9px] font-black rounded-full w-4 h-4 flex items-center justify-center shadow">
-          ✓
+          <ThemeIcon name="check" />
         </span>
       )}
     </button>

@@ -19,6 +19,7 @@ import ScoreGraph from '../components/ScoreGraph';
 import PlayerIcon, { PickerIcon, PickerThemeNote } from '../components/PlayerIcon';
 import { useTheme } from '../../hooks/useTheme';
 import { getPlayerIcon, getPlayerIconPrefix } from '../../lib/playerIcons';
+import ThemeIcon from '../components/ThemeIcon';
 
 // --- Types ---
 type Player = { id: string; name: string; emoji: string; isCloudUser?: boolean; photoURL?: string; useCustomEmoji?: boolean };
@@ -797,13 +798,13 @@ const allAvailablePlayers = useMemo(() => {
       {viewMode === 'SETUP' && (
         <div className="max-w-screen-md mx-auto animate-in fade-in slide-in-from-bottom-2 pb-24">
           <div className="fixed top-0 left-0 right-0 h-16 bg-panel/95 backdrop-blur-md border-b border-black/20 z-40 flex items-center justify-between px-4 max-w-screen-md mx-auto">
-            <h1 className="text-2xl font-black text-black font-display">✷ Game Setup</h1>
+            <h1 className="text-2xl font-black text-black font-display"><ThemeIcon name="custom" /> Game Setup</h1>
             <button 
               onClick={handleStartOrResumeGame} 
               disabled={players.length === 0}
               className={`disabled:bg-black/10 disabled:text-black/40 px-5 h-10 rounded-none font-bold active:scale-95 transition-all flex items-center justify-center text-sm border ${isGameStarted ? 'bg-black text-white border-black' : 'bg-white text-black border-black/25'}`}
             >
-              {isGameStarted ? '▸ Resume Game' : '✦ Start Game'}
+              {isGameStarted ? <><ThemeIcon name="go" /> Resume Game</> : <><ThemeIcon name="start" /> Start Game</>}
             </button>
           </div>
           
@@ -836,12 +837,12 @@ const allAvailablePlayers = useMemo(() => {
                     <div className="flex w-full gap-2 animate-in slide-in-from-left-2">
                       <input type="text" value={editNameInput} onChange={e => setEditNameInput(e.target.value)} className="border-2 border-black/20 p-3 rounded-none flex-grow focus:outline-none focus:border-black bg-white font-bold text-black" autoFocus />
                       <button onClick={handleEditGameName} className="bg-black text-white px-5 rounded-none font-bold">Save</button>
-                      <button onClick={() => setIsEditingGameName(false)} className="bg-white border border-black/20 px-4 rounded-none font-bold text-black">✕</button>
+                      <button onClick={() => setIsEditingGameName(false)} className="bg-white border border-black/20 px-4 rounded-none font-bold text-black"><ThemeIcon name="close" /></button>
                     </div>
                  ) : (
                     <div className="flex items-center gap-2">
                       <span className="text-xl font-black text-black px-2">{activeGameName}</span>
-                      <button onClick={() => { setEditNameInput(activeGameName); setIsEditingGameName(true); }} className="text-black/45 hover:text-black transition">✎</button>
+                      <button onClick={() => { setEditNameInput(activeGameName); setIsEditingGameName(true); }} className="text-black/45 hover:text-black transition"><ThemeIcon name="edit" /></button>
                     </div>
                  )}
               </div>
@@ -851,7 +852,7 @@ const allAvailablePlayers = useMemo(() => {
               <div className="flex gap-2 mb-6 animate-in slide-in-from-top-2">
                 <input type="text" value={newGameInput} onChange={e => setNewGameInput(e.target.value)} placeholder="e.g. Uno, Darts..." className="border-2 border-black/20 bg-white p-3 rounded-none flex-grow focus:outline-none focus:border-black font-bold text-black" autoFocus />
                 <button onClick={handleCreateGame} className="bg-black text-white px-5 rounded-none font-bold">Add</button>
-                <button onClick={() => setIsCreatingGame(false)} className="bg-white text-black border border-black/25 px-4 rounded-none font-bold">✕</button>
+                <button onClick={() => setIsCreatingGame(false)} className="bg-white text-black border border-black/25 px-4 rounded-none font-bold"><ThemeIcon name="close" /></button>
               </div>
             )}
 
@@ -925,7 +926,7 @@ const allAvailablePlayers = useMemo(() => {
                   <div className="flex gap-2 mb-6 animate-in slide-in-from-top-2">
                     <input type="text" value={newPlayerName} onChange={e => setNewPlayerName(e.target.value)} onKeyDown={e => e.key === 'Enter' && addPlayer()} placeholder="Player Name..." className="border-2 border-black/20 bg-white p-3 rounded-none flex-grow focus:outline-none focus:border-black font-bold" autoFocus />
                     <button onClick={addPlayer} className="bg-black text-white px-5 rounded-none font-bold">Add</button>
-                    <button onClick={() => setIsCreatingPlayer(false)} className="bg-muted text-black/60 px-4 rounded-none font-bold">✕</button>
+                    <button onClick={() => setIsCreatingPlayer(false)} className="bg-muted text-black/60 px-4 rounded-none font-bold"><ThemeIcon name="close" /></button>
                   </div>
                 ) : undefined
               }
@@ -937,7 +938,7 @@ const allAvailablePlayers = useMemo(() => {
               <div className="bg-panel border border-black/20 rounded-none p-6 shadow-2xl w-full max-w-sm animate-in zoom-in-95 duration-200">
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-xl font-black text-black">Choose Emoji</h3>
-                  <button onClick={() => setActiveEmojiPicker(null)} className="w-8 h-8 flex items-center justify-center bg-white border border-black/20 rounded-none text-black/70 hover:text-black active:scale-95 transition-all">✕</button>
+                  <button onClick={() => setActiveEmojiPicker(null)} className="w-8 h-8 flex items-center justify-center bg-white border border-black/20 rounded-none text-black/70 hover:text-black active:scale-95 transition-all"><ThemeIcon name="close" /></button>
                 </div>
                 <PickerThemeNote />
                 <div className="grid grid-cols-5 gap-3">
@@ -1042,7 +1043,7 @@ const allAvailablePlayers = useMemo(() => {
                           <td className="w-16 p-2 border border-black/10 align-middle bg-canvas sticky left-0 z-10">
                             <div className="flex items-center justify-between px-1">
                               <span className="text-black/65 font-bold ml-1">{round.roundId}</span>
-                              <button onClick={e => { e.stopPropagation(); removeRound(round.roundId); }} className="text-black/35 hover:text-black px-1">✕</button>
+                              <button onClick={e => { e.stopPropagation(); removeRound(round.roundId); }} className="text-black/35 hover:text-black px-1"><ThemeIcon name="close" /></button>
                             </div>
                           </td>
                           {validPlayers.map(p => {
@@ -1083,7 +1084,7 @@ const allAvailablePlayers = useMemo(() => {
                           onClick={handleStartNewGame}
                           className="flex-1 bg-black text-white p-4 rounded-none font-black transition-colors"
                         >
-                          ↻ Start New
+                          <ThemeIcon name="restart" /> Start New
                         </button>
                       ) : (
                         <button onClick={addRound} className="flex-1 bg-white border-2 border-black/20 p-3.5 rounded-none font-bold active:bg-black/5 transition-colors">
@@ -1095,7 +1096,7 @@ const allAvailablePlayers = useMemo(() => {
                           onClick={handleShare}
                           className="bg-white border border-black/20 text-black p-4 rounded-none font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
                         >
-                          ⇪ Share
+                          <ThemeIcon name="share" /> Share
                         </button>
                       )}
                       <button
@@ -1178,7 +1179,7 @@ const allAvailablePlayers = useMemo(() => {
             onClick={() => setInputValue(p => p.slice(0, -1) || '0')}
             className="border border-black/20 bg-muted py-3 text-xl font-black text-black transition-colors active:bg-black active:text-white"
           >
-            ⌫
+            <ThemeIcon name="backspace" />
           </button>
         </div>
       </ScoreEntrySheet>

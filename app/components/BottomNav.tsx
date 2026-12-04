@@ -3,6 +3,7 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useActiveSession } from '../../hooks/useActiveSession';
+import ThemeIcon from './ThemeIcon';
 
 export default function BottomNav() {
   const router = useRouter();
@@ -25,7 +26,7 @@ export default function BottomNav() {
           onClick={() => router.push('/')}
           className={`flex flex-col items-center justify-center transition-transform active:scale-95 ${pathname === '/' ? 'text-black' : 'text-black/55 hover:text-black'}`}
         >
-          <span className="text-xl mb-0.5 leading-none">⌂</span>
+          <span className="text-xl mb-0.5 leading-none"><ThemeIcon name="home" /></span>
           <span className={`text-[10px] uppercase tracking-wider ${pathname === '/' ? 'font-bold' : 'font-medium'}`}>Home</span>
         </button>
 
@@ -33,7 +34,7 @@ export default function BottomNav() {
           onClick={() => router.push('/roster')}
           className={`flex flex-col items-center justify-center transition-transform active:scale-95 ${pathname.includes('/roster') ? 'text-black' : 'text-black/55 hover:text-black'}`}
         >
-          <span className="text-xl mb-0.5 leading-none">❖</span>
+          <span className="text-xl mb-0.5 leading-none"><ThemeIcon name="players" /></span>
           <span className={`text-[10px] uppercase tracking-wider ${pathname.includes('/roster') ? 'font-bold' : 'font-medium'}`}>Players</span>
         </button>
 
@@ -41,7 +42,7 @@ export default function BottomNav() {
           onClick={() => router.push('/history')}
           className={`flex flex-col items-center justify-center transition-transform active:scale-95 ${pathname.includes('/history') ? 'text-black' : 'text-black/55 hover:text-black'}`}
         >
-          <span className="text-xl mb-0.5 leading-none">✧</span>
+          <span className="text-xl mb-0.5 leading-none"><ThemeIcon name="history" /></span>
           <span className={`text-[10px] uppercase tracking-wider ${pathname.includes('/history') ? 'font-bold' : 'font-medium'}`}>History</span>
         </button>
 
@@ -52,7 +53,7 @@ export default function BottomNav() {
               onClick={() => router.push(resumeUrl)}
               className="flex items-center gap-2 text-sm font-bold text-white bg-black hover:bg-black/90 px-5 py-2.5 rounded-full transition-all active:scale-95"
             >
-              Resume <span className="text-xl leading-none">▸</span>
+              Resume <span className="text-xl leading-none"><ThemeIcon name="go" /></span>
             </button>
           </div>
         )}

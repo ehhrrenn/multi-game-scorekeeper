@@ -8,6 +8,7 @@ import {
   YAHTZEE_LOWER_CATEGORIES,
   YAHTZEE_UPPER_CATEGORIES,
 } from '../../lib/yahtzeeScoring';
+import ThemeIcon from './ThemeIcon';
 
 type DieState = { id: number; value: number; kept: boolean };
 
@@ -94,9 +95,9 @@ export default function YahtzeeDiceRoller({ usedCategoryIds = [] }: Props) {
   const canRoll = rollCount < 3 && !isAnimating;
   const rollLabel =
     rollCount === 0
-      ? '⚂ Roll Dice'
+      ? 'Roll Dice'
       : rollCount < 3
-      ? `⚂ Re-roll (${3 - rollCount} left)`
+      ? `Re-roll (${3 - rollCount} left)`
       : null;
 
   return (
@@ -151,7 +152,7 @@ export default function YahtzeeDiceRoller({ usedCategoryIds = [] }: Props) {
           onClick={doRoll}
           className="w-full border border-black/30 bg-black py-3.5 text-lg font-black text-white transition active:scale-95"
         >
-          {rollLabel}
+          {rollLabel && <><ThemeIcon name="dice" /> {rollLabel}</>}
         </button>
       )}
 

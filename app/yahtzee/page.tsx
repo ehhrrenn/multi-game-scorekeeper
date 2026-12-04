@@ -19,6 +19,7 @@ import DiceRollerSheet from '../components/DiceRollerSheet';
 import PlayerIcon, { PickerIcon, PickerThemeNote } from '../components/PlayerIcon';
 import { useTheme } from '../../hooks/useTheme';
 import { getPlayerIconPrefix } from '../../lib/playerIcons';
+import ThemeIcon, { type IconName } from '../components/ThemeIcon';
 
 // --- Types ---
 type Player = { id: string; name: string; emoji: string; photoURL?: string; isCloudUser?: boolean; useCustomEmoji?: boolean };
@@ -44,13 +45,13 @@ const LOWER_CATEGORIES = [
   { id: 'chance', name: 'Chance' }, { id: 'bonus', name: 'Yahtzee Bonus' }
 ];
 
-const UPPER_DICE_DINGBATS: Record<string, string> = {
-  ones: '⚀',
-  twos: '⚁',
-  threes: '⚂',
-  fours: '⚃',
-  fives: '⚄',
-  sixes: '⚅',
+const UPPER_DICE_ICONS: Record<string, IconName> = {
+  ones: 'die1',
+  twos: 'die2',
+  threes: 'die3',
+  fours: 'die4',
+  fives: 'die5',
+  sixes: 'die6',
 };
 
 export default function YahtzeePage() {
@@ -490,7 +491,7 @@ export default function YahtzeePage() {
         <div className="fixed top-0 left-0 right-0 h-16 bg-panel/95 backdrop-blur-md border-b border-black/20 z-50 flex items-center justify-between px-4 max-w-screen-md mx-auto">
           <h1 className="text-2xl font-black text-black truncate pr-4 font-display">{isTripleYahtzee ? 'Triple Yahtzee' : 'Yahtzee'}</h1>
           <div className="flex items-center gap-2">
-            <button onClick={() => setShowDiceRoller(true)} className="h-10 px-3 bg-white border border-black/20 text-black rounded-none flex items-center justify-center text-sm font-bold active:scale-95 transition gap-1.5"><span className="text-xl leading-none">⚂</span> <span>Roll Dice</span></button>
+            <button onClick={() => setShowDiceRoller(true)} className="h-10 px-3 bg-white border border-black/20 text-black rounded-none flex items-center justify-center text-sm font-bold active:scale-95 transition gap-1.5"><span className="text-xl leading-none"><ThemeIcon name="dice" /></span> <span>Roll Dice</span></button>
             <button onClick={() => setPhase('SETUP')} className="h-10 px-3 bg-white border border-black/20 text-black rounded-none flex items-center justify-center text-sm font-bold active:scale-95 transition">Game Setup</button>
           </div>
         </div>
@@ -549,7 +550,7 @@ export default function YahtzeePage() {
                       {UPPER_CATEGORIES.map((cat) => (
                         <tr key={cat.id} className="hover:bg-black/5 transition-colors">
                           <td className="w-24 sticky left-0 z-10 bg-white p-3 font-bold text-sm text-black border-r border-black/10">
-                            {UPPER_DICE_DINGBATS[cat.id]} {cat.name}
+                            <ThemeIcon name={UPPER_DICE_ICONS[cat.id]} /> {cat.name}
                           </td>
                           {players.map((p) => (
                             Array.from({ length: columnsPerPlayer }).map((_, colIdx) => {
@@ -743,7 +744,7 @@ export default function YahtzeePage() {
                     onClick={() => setInputValue(prev => prev.slice(0, -1))}
                     className="border border-black/20 bg-muted py-3 text-xl font-black text-black transition-colors active:bg-black active:text-white"
                   >
-                    ⌫
+                    <ThemeIcon name="backspace" />
                   </button>
                 </div>
               </>
@@ -820,7 +821,7 @@ export default function YahtzeePage() {
           disabled={players.length === 0}
           className={`disabled:bg-black/10 disabled:text-black/40 px-5 h-10 rounded-none font-bold active:scale-95 transition-all flex items-center justify-center text-sm border ${Object.keys(scores).length > 0 ? 'bg-black text-white border-black' : 'bg-white text-black border-black/25'}`}
         >
-          {Object.keys(scores).length > 0 ? '▸ Resume Game' : '✦ Start Game'}
+          {Object.keys(scores).length > 0 ? <><ThemeIcon name="go" /> Resume Game</> : <><ThemeIcon name="start" /> Start Game</>}
         </button>
       </div>
       
@@ -854,7 +855,7 @@ export default function YahtzeePage() {
               <div className="flex gap-2 mb-6 animate-in slide-in-from-top-2">
                 <input type="text" value={newPlayerName} onChange={e => setNewPlayerName(e.target.value)} onKeyDown={e => e.key === 'Enter' && addPlayer()} placeholder="Player Name..." className="border border-black/20 bg-white p-3 rounded-none flex-grow focus:outline-none focus:border-black font-bold text-black" autoFocus />
                 <button onClick={addPlayer} className="bg-black text-white px-5 rounded-none border border-black/30 font-bold">Add</button>
-                <button onClick={() => setIsCreatingPlayer(false)} className="bg-white text-black border border-black/20 px-4 rounded-none font-bold">✕</button>
+                <button onClick={() => setIsCreatingPlayer(false)} className="bg-white text-black border border-black/20 px-4 rounded-none font-bold"><ThemeIcon name="close" /></button>
               </div>
             ) : undefined
           }
@@ -867,7 +868,7 @@ export default function YahtzeePage() {
           <div className="bg-panel border border-black/20 rounded-none p-6 shadow-2xl w-full max-w-sm animate-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-xl font-black text-black">Choose Emoji</h3>
-              <button onClick={() => setActiveEmojiPicker(null)} className="w-8 h-8 flex items-center justify-center bg-white border border-black/20 rounded-none text-black/70 hover:text-black active:scale-95 transition-all">✕</button>
+              <button onClick={() => setActiveEmojiPicker(null)} className="w-8 h-8 flex items-center justify-center bg-white border border-black/20 rounded-none text-black/70 hover:text-black active:scale-95 transition-all"><ThemeIcon name="close" /></button>
             </div>
             <PickerThemeNote />
             <div className="grid grid-cols-5 gap-3">
@@ -889,14 +890,14 @@ export default function YahtzeePage() {
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-6">
           <div className="absolute inset-0 bg-black/45 backdrop-blur-sm animate-in fade-in" onClick={cancelClearSetup} />
           <div className="relative w-full max-w-sm bg-white border border-black/20 rounded-[2.5rem] p-8 shadow-2xl animate-in zoom-in-95 duration-200">
-            <div className="text-4xl text-center mb-4">⚠️</div>
+            <div className="text-4xl text-center mb-4"><ThemeIcon name="warning" /></div>
             <h3 className="text-2xl font-black mb-2 text-black text-center">Clear Setup?</h3>
             <p className="text-black/60 text-center mb-8 leading-relaxed font-medium">
               This will remove all selected players and clear the active Yahtzee board.
             </p>
             <div className="flex flex-col gap-3">
               <button onClick={confirmClearSetup} className="w-full bg-danger text-white py-4 rounded-none font-black shadow-lg active:scale-95 transition">
-                🗑️ Clear Setup
+                <ThemeIcon name="trash" /> Clear Setup
               </button>
               <button onClick={cancelClearSetup} className="w-full text-black/45 hover:text-black font-bold py-3 mt-2">
                 Cancel

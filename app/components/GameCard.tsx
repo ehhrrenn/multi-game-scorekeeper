@@ -9,6 +9,7 @@ import { buildYahtzeeGraphSeries, type YahtzeeScoreEntry } from '../../lib/gameH
 import PlayerIcon from './PlayerIcon';
 import { useTheme } from '../../hooks/useTheme';
 import { getPlayerIconPrefix } from '../../lib/playerIcons';
+import ThemeIcon from './ThemeIcon';
 
 // --- Types ---
 type PlayerSnapshot = {
@@ -244,15 +245,15 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
           <div className="flex gap-2 mb-5">
             {/* CHANGED RESUME TO EDIT */}
             <button onClick={handleResume} className="flex-1 bg-white text-black font-bold py-2 rounded-none text-sm border border-black/20 transition-all active:translate-y-px uppercase tracking-[0.08em]">
-              ✎ Edit Game
+              <ThemeIcon name="edit" /> Edit Game
             </button>
             {canFinish && (
               <button onClick={onFinish} className="bg-white text-black font-bold px-4 rounded-none text-sm border border-black/20 transition-all active:translate-y-px uppercase tracking-[0.08em]">
-                ✓ Finish & Close
+                <ThemeIcon name="check" /> Finish & Close
               </button>
             )}
             <button onClick={handleShare} className="bg-white text-black font-bold px-4 rounded-none text-sm border border-black/20 transition-all active:translate-y-px uppercase tracking-[0.08em]">
-              ↗ Share
+              <ThemeIcon name="share" /> Share
             </button>
 
             {showDeleteConfirm ? (
@@ -262,15 +263,15 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
               </div>
             ) : (
               <button onClick={handleDeleteClick} className="bg-white text-black font-bold px-4 rounded-none text-sm transition-all active:translate-y-px border border-black/20 uppercase tracking-[0.08em]">
-                ✕
+                <ThemeIcon name="trash" />
               </button>
             )}
           </div>
 
           <div className="flex bg-white p-1 rounded-none mb-4 border border-black/20">
-            <button onClick={() => setActiveTab('STANDINGS')} className={`flex-1 py-1.5 rounded-none text-xs font-bold uppercase tracking-[0.08em] transition-all ${activeTab === 'STANDINGS' ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}>✪ Standings</button>
-            <button onClick={() => setActiveTab('GRID')} disabled={!game.savedRounds || game.savedRounds.length === 0} className={`flex-1 py-1.5 rounded-none text-xs font-bold uppercase tracking-[0.08em] transition-all ${activeTab === 'GRID' ? 'bg-black text-white' : 'text-black/60 disabled:opacity-30 hover:bg-black/5'}`}>✚ Grid</button>
-            <button onClick={() => setActiveTab('GRAPH')} disabled={!canShowRoundGraph && !canShowYahtzeeGraph} className={`flex-1 py-1.5 rounded-none text-xs font-bold uppercase tracking-[0.08em] transition-all ${activeTab === 'GRAPH' ? 'bg-black text-white' : 'text-black/60 disabled:opacity-30 hover:bg-black/5'}`}>✧ Graph</button>
+            <button onClick={() => setActiveTab('STANDINGS')} className={`flex-1 py-1.5 rounded-none text-xs font-bold uppercase tracking-[0.08em] transition-all ${activeTab === 'STANDINGS' ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}><ThemeIcon name="standings" /> Standings</button>
+            <button onClick={() => setActiveTab('GRID')} disabled={!game.savedRounds || game.savedRounds.length === 0} className={`flex-1 py-1.5 rounded-none text-xs font-bold uppercase tracking-[0.08em] transition-all ${activeTab === 'GRID' ? 'bg-black text-white' : 'text-black/60 disabled:opacity-30 hover:bg-black/5'}`}><ThemeIcon name="grid" /> Grid</button>
+            <button onClick={() => setActiveTab('GRAPH')} disabled={!canShowRoundGraph && !canShowYahtzeeGraph} className={`flex-1 py-1.5 rounded-none text-xs font-bold uppercase tracking-[0.08em] transition-all ${activeTab === 'GRAPH' ? 'bg-black text-white' : 'text-black/60 disabled:opacity-30 hover:bg-black/5'}`}><ThemeIcon name="graph" /> Graph</button>
           </div>
 
           {activeTab === 'STANDINGS' && (

@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Die from './Die';
 import { hasAnyScoringDice, scoreDice } from '../../lib/farkleScoring';
+import ThemeIcon from './ThemeIcon';
 
 type DieState = { id: number; value: number; held: boolean };
 type Phase = 'idle' | 'rolling' | 'scored' | 'farkled' | 'hot-dice';
@@ -146,7 +147,7 @@ export default function FarkleDiceRoller() {
     if (phase === 'idle') return 'Tap Roll to start your turn';
     if (phase === 'rolling') return 'Rolling…';
     if (phase === 'farkled') return 'Farkle! No scoring dice - turn over.';
-    if (phase === 'hot-dice') return '⚅ Hot Dice! Rolling all six again...';
+    if (phase === 'hot-dice') return 'Hot Dice! Rolling all six again...';
     if (phase === 'scored') {
       if (heldDice.length === 0) return 'Tap scoring dice to hold them';
       if (newlyHeld.length === 0) return 'Hold at least one new die to roll again';
@@ -196,7 +197,7 @@ export default function FarkleDiceRoller() {
             : 'text-black/55'
         }`}
       >
-        {phaseMessage}
+        {phase === 'hot-dice' && <><ThemeIcon name="hotDice" /> </>}{phaseMessage}
       </p>
 
       {/* Action buttons */}
@@ -206,7 +207,7 @@ export default function FarkleDiceRoller() {
             onClick={handleFirstRoll}
             className="w-full border border-black/30 bg-black py-3.5 text-lg font-black text-white transition active:scale-95"
           >
-            ⚂ Roll Dice
+            <ThemeIcon name="dice" /> Roll Dice
           </button>
         )}
 
@@ -217,7 +218,7 @@ export default function FarkleDiceRoller() {
               disabled={!canRollAgain}
               className="w-full border border-black/30 bg-black py-3 text-base font-black text-white transition active:scale-95 disabled:border-black/15 disabled:bg-disabled disabled:text-black/35"
             >
-              ⚂ Roll Again ({6 - heldDice.length} dice)
+              <ThemeIcon name="dice" /> Roll Again ({6 - heldDice.length} dice)
             </button>
             {canBank && (
               <p className="text-center text-xs text-black/55">

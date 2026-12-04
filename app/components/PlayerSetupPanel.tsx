@@ -3,6 +3,7 @@
 
 import React from 'react';
 import PlayerIcon from './PlayerIcon';
+import ThemeIcon from './ThemeIcon';
 
 export type SetupPlayer = {
   id: string;
@@ -68,7 +69,7 @@ export default function PlayerSetupPanel({
                 )}
               </span>
               {formatName(player)}
-              {player.isCloudUser && <span className="text-black/50 text-xs">◈</span>}
+              {player.isCloudUser && <span className="text-black/50 text-xs"><ThemeIcon name="cloud" /></span>}
             </button>
           ))
         )}
@@ -112,7 +113,7 @@ export default function PlayerSetupPanel({
               <div className="min-w-0 flex-1">
                 <div className="truncate text-base font-black text-black">
                   {formatName(player)}
-                  {player.isCloudUser && <span className="ml-2 text-sm text-black/50">◈</span>}
+                  {player.isCloudUser && <span className="ml-2 text-sm text-black/50"><ThemeIcon name="cloud" /></span>}
                 </div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-black/50">
                   Player {index + 1}
@@ -124,20 +125,20 @@ export default function PlayerSetupPanel({
                   disabled={index === 0}
                   className="h-10 w-10 rounded-none border border-black/20 bg-white font-black text-black/70 disabled:opacity-30"
                 >
-                  ↑
+                  <ThemeIcon name="up" />
                 </button>
                 <button
                   onClick={() => onMove(index, 'DOWN')}
                   disabled={index === activePlayers.length - 1}
                   className="h-10 w-10 rounded-none border border-black/20 bg-white font-black text-black/70 disabled:opacity-30"
                 >
-                  ↓
+                  <ThemeIcon name="down" />
                 </button>
                 <button
                   onClick={() => onRemove(player.id)}
                   className="h-10 w-10 rounded-none border border-black/20 bg-white font-black text-black"
                 >
-                  ✕
+                  <ThemeIcon name="close" />
                 </button>
               </div>
             </div>

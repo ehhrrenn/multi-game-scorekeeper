@@ -20,6 +20,7 @@ import GameCard from '../components/GameCard';
 import PlayerIcon from '../components/PlayerIcon';
 import { useTheme } from '../../hooks/useTheme';
 import { getPlayerIconPrefix } from '../../lib/playerIcons';
+import ThemeIcon from '../components/ThemeIcon';
 
 // --- Types ---
 type PlayerSnapshot = { id: string; name: string; emoji: string; photoURL?: string; isCloudUser?: boolean; useCustomEmoji?: boolean };
@@ -333,7 +334,7 @@ export default function HistoryPage() {
         <div className="bg-panel border border-black/20 rounded-none p-5 mb-8 grid grid-cols-3 gap-3 text-center">
 
           <div>
-            <div className="text-2xl mb-1">✶</div>
+            <div className="text-2xl mb-1"><ThemeIcon name="played" /></div>
             <div className="font-black text-2xl text-black leading-none">{heroStats.totalGames}</div>
             <div className="text-[9px] font-bold text-black/55 uppercase tracking-widest mt-2">Games</div>
           </div>
@@ -353,7 +354,7 @@ export default function HistoryPage() {
               </>
             ) : (
               <>
-                <div className="text-2xl mb-1 opacity-30">✪</div>
+                <div className="text-2xl mb-1 opacity-30"><ThemeIcon name="wins" /></div>
                 <div className="font-black text-2xl text-black/25 leading-none">—</div>
               </>
             )}
@@ -375,7 +376,7 @@ export default function HistoryPage() {
               </>
             ) : (
               <>
-                <div className="text-2xl mb-1 opacity-30">✷</div>
+                <div className="text-2xl mb-1 opacity-30"><ThemeIcon name="winRate" /></div>
                 <div className="text-[9px] font-bold text-black/40 leading-tight mt-1">Min {heroStats.threshold} required</div>
               </>
             )}

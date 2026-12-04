@@ -12,6 +12,7 @@ import { DEFAULT_GAME_PROFILE } from '../lib/gameProfiles';
 import { buildCustomGameRecord, buildFarkleGameRecord, buildYahtzeeGameRecord, saveGameRecordToCloud, upsertGameRecord, type GameRecord } from '../lib/gameHistory';
 import AuthButton from './components/AuthButton';
 import ThemePicker from './components/ThemePicker';
+import ThemeIcon from './components/ThemeIcon';
 
 // --- Types ---
 type Player = { id: string; name: string; emoji: string };
@@ -213,7 +214,7 @@ export default function Home() {
       {/* STICKY HEADER — outside <main> so CSS filter doesn't break fixed positioning */}
       <div className={`newsprint-sticky fixed top-0 left-0 right-0 h-14 z-40 border-b border-black/30 transition-all duration-300 flex items-center px-4 ${isScrolled ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'}`}>
         <div className="max-w-screen-md mx-auto w-full pl-9 flex items-center gap-2">
-          <span className="text-2xl leading-none">❖</span>
+          <span className="text-2xl leading-none"><ThemeIcon name="brand" /></span>
           <h1 className="text-xl font-black text-black tracking-tight font-display">Scorekeeper Pro</h1>
         </div>
       </div>
@@ -228,7 +229,7 @@ export default function Home() {
               aria-label="Shared Notes"
               title="Shared Notes"
             >
-              ✎
+              <ThemeIcon name="notes" />
             </button>
             <ThemePicker />
             <AuthButton />
@@ -250,7 +251,7 @@ export default function Home() {
             <div className="absolute inset-0 bg-black/60 animate-in fade-in" onClick={() => setShowDialog(false)} />
             <div className="relative w-full max-w-md border-[3px] border-black bg-panel p-0 shadow-[8px_8px_0_0_rgba(0,0,0,0.9)] animate-in zoom-in-95 duration-200">
               <div className="px-7 py-7">
-                <div className="text-4xl text-center mb-3">❗</div>
+                <div className="text-4xl text-center mb-3"><ThemeIcon name="warning" /></div>
                 <h3 className="text-3xl font-black mb-3 text-black text-center uppercase tracking-[0.04em] font-display">Active Game Found</h3>
                 <p className="text-black/75 text-center mb-7 leading-relaxed font-semibold">
                 {activeSession?.gameType
@@ -280,14 +281,14 @@ export default function Home() {
           <button onClick={() => router.push('/choosy')} className="w-full text-left bg-panel border border-black/20 p-5 flex items-center justify-between hover:border-black active:scale-[0.98] transition-all cursor-pointer group">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-2xl shadow-sm border border-black/20 group-hover:scale-110 transition-transform">
-                ☞
+                <ThemeIcon name="choosy" />
               </div>
               <div>
                 <h3 className="text-lg font-black text-black font-display">Choosy</h3>
                 <p className="text-xs font-bold text-black/50">Random Touch Selector</p>
               </div>
             </div>
-            <div className="text-black/35 text-xl font-bold group-hover:text-black transition-colors">▸</div>
+            <div className="text-black/35 text-xl font-bold group-hover:text-black transition-colors"><ThemeIcon name="go" /></div>
           </button>
           
           {/* Main Custom Game */}
@@ -297,14 +298,14 @@ export default function Home() {
           >
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-white text-black rounded-full flex items-center justify-center text-2xl shadow-sm border border-black/20">
-                ✷
+                <ThemeIcon name="custom" />
               </div>
               <div>
                 <h3 className="text-lg font-black text-black transition-colors font-display">Start Custom Game</h3>
                 <p className="text-xs font-bold text-black/50">Universal multi-player score sheet.</p>
               </div>
             </div>
-            <div className="text-black/35 text-xl font-bold group-hover:translate-x-1 transition-transform">▸</div>
+            <div className="text-black/35 text-xl font-bold group-hover:translate-x-1 transition-transform"><ThemeIcon name="go" /></div>
           </button>
 
           {/* Dynamic Recent Games from History */}
@@ -316,14 +317,14 @@ export default function Home() {
             >
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-white text-black rounded-full flex items-center justify-center text-2xl shadow-sm border border-black/20">
-                  ✤
+                  <ThemeIcon name="savedGame" />
                 </div>
                 <div>
                   <h3 className="text-lg font-black text-black font-display">{name}</h3>
                   <p className="text-xs font-bold text-black/50">Play with saved rules.</p>
                 </div>
               </div>
-              <div className="text-black/35 text-xl font-bold group-hover:translate-x-1 transition-transform">▸</div>
+              <div className="text-black/35 text-xl font-bold group-hover:translate-x-1 transition-transform"><ThemeIcon name="go" /></div>
             </button>
           ))}
         </div>
@@ -334,27 +335,27 @@ export default function Home() {
           <button onClick={() => handleClassicGameSelect('/yahtzee')} className="w-full text-left bg-panel border border-black/20 p-5 flex items-center justify-between hover:border-black active:scale-[0.98] transition-all cursor-pointer group">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-2xl shadow-sm border border-black/20 group-hover:scale-110 transition-transform">
-                ⚄
+                <ThemeIcon name="yahtzee" />
               </div>
               <div>
                 <h3 className="text-lg font-black text-black font-display">Yahtzee</h3>
                 <p className="text-xs font-bold text-black/50">Standard & Triple variants</p>
               </div>
             </div>
-            <div className="text-black/35 text-xl font-bold group-hover:text-black transition-colors">▸</div>
+            <div className="text-black/35 text-xl font-bold group-hover:text-black transition-colors"><ThemeIcon name="go" /></div>
           </button>
 
           <button onClick={() => handleClassicGameSelect('/farkle')} className="w-full text-left bg-panel border border-black/20 p-5 flex items-center justify-between hover:border-black active:scale-[0.98] transition-all cursor-pointer group">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-2xl shadow-sm border border-black/20 group-hover:scale-110 transition-transform">
-                ⚅
+                <ThemeIcon name="farkle" />
               </div>
               <div>
                 <h3 className="text-lg font-black text-black font-display">Farkle</h3>
                 <p className="text-xs font-bold text-black/50">Regular & stealing modes</p>
               </div>
             </div>
-            <div className="text-black/35 text-xl font-bold group-hover:text-black transition-colors">▸</div>
+            <div className="text-black/35 text-xl font-bold group-hover:text-black transition-colors"><ThemeIcon name="go" /></div>
           </button>
         </div>
 

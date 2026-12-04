@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { useTheme } from '../../hooks/useTheme';
 import { THEMES } from '../../lib/themes';
+import ThemeIcon from './ThemeIcon';
 
 /** Round header button that opens a bottom sheet for choosing this device's theme. */
 export default function ThemePicker() {
@@ -18,7 +19,7 @@ export default function ThemePicker() {
         aria-label="Choose theme"
         title="Theme"
       >
-        ◐
+        <ThemeIcon name="theme" />
       </button>
 
       {open && (
@@ -65,7 +66,7 @@ export default function ThemePicker() {
                       <span className="block text-base font-black">{option.name}</span>
                       <span className="block text-xs font-bold text-black/55">{option.description}</span>
                     </span>
-                    <span className={`text-lg font-black ${selected ? 'text-black' : 'text-transparent'}`} aria-hidden="true">✓</span>
+                    <span className={`text-lg font-black ${selected ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true"><ThemeIcon name="check" /></span>
                   </button>
                 );
               })}
