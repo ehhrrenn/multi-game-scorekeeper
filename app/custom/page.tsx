@@ -12,15 +12,15 @@ import { db } from '../../lib/firebase';
 import { createGuestPlayerId, fetchCloudPlayersWithLegacy, formatFirstName, mergePlayersById, upsertCloudPlayer } from '../../lib/cloudPlayers';
 import { normalizeProfileName, type GameProfile } from '../../lib/gameProfiles';
 import { useActiveSession } from '../../hooks/useActiveSession';
-import { buildCustomGameRecord, buildFarkleGameRecord, buildYahtzeeGameRecord, saveGameRecordToCloud, upsertGameRecord, type GameRecord } from '../../lib/gameHistory';
+import { buildCustomGameRecord, buildFarkleGameRecord, buildYahtzeeGameRecord, evaluateCustomGameEnd, saveGameRecordToCloud, upsertGameRecord, type GameRecord, type GameSettings } from '../../lib/gameHistory';
 import PlayerSetupPanel from '../components/PlayerSetupPanel';
 import ScoreEntrySheet from '../components/ScoreEntrySheet';
+import ScoreGraph from '../components/ScoreGraph';
 
 // --- Types ---
 type Player = { id: string; name: string; emoji: string; isCloudUser?: boolean; photoURL?: string; useCustomEmoji?: boolean };
 type Round = { roundId: number; scores: Record<string, number> };
 type ActiveCell = { roundId: number; playerId: string } | null;
-type GameSettings = { target: number; scoreDirection: 'UP' | 'DOWN'; endMode?: 'TARGET' | 'ROUNDS'; roundLimit?: number };
 
 // --- Helpers ---
 const EMOJIS = ['☞', '✂', '☂', '☎', '✈', '✉', '✍', '✎', '☕', '⚓', '⚙', '⌚', '⌛', '⚖', '⚒', '⚗', '⚐', '⚑', '♟', '♜'];
@@ -137,7 +137,8 @@ const allAvailablePlayers = useMemo(() => {
       target: profile.target,
       scoreDirection: profile.scoreDirection,
       endMode: profile.endMode,
-      roundLimit: profile.roundLimit
+      roundLimit: profile.roundLimit,
+      endTiming: profile.endTiming
     });
   }, [setActiveGameName, setSessionWinCondition, setSettings]);
 
@@ -155,18 +156,25 @@ const allAvailablePlayers = useMemo(() => {
       return;
     }
 
-    const activeProfile = gameProfiles.find((profile) => profile.name === activeGameName);
+    // A saved game profile is the source of truth for its settings; only games
+    // without a profile fall back to whatever was used the last time they were played.
+    const activeProfile = activeGameName !== 'Custom Game'
+      ? gameProfiles.find((profile) => profile.name === activeGameName)
+      : undefined;
     const lastPlayedOfThisType = gameHistory.find((g) => g.gameName === activeGameName);
-    const nextSettings = lastPlayedOfThisType?.settings || {
-      target: activeProfile?.target || 0,
-      scoreDirection: activeProfile?.scoreDirection || 'UP',
-      endMode: activeProfile?.endMode || 'TARGET',
-      roundLimit: activeProfile?.roundLimit || 0
-    };
+    const nextSettings: GameSettings = activeProfile
+      ? {
+          target: activeProfile.target || 0,
+          scoreDirection: activeProfile.scoreDirection || 'UP',
+          endMode: activeProfile.endMode || 'TARGET',
+          roundLimit: activeProfile.roundLimit || 0,
+          endTiming: activeProfile.endTiming || 'FINISH_ROUND'
+        }
+      : lastPlayedOfThisType?.settings || { target: 0, scoreDirection: 'UP', endMode: 'TARGET', roundLimit: 0 };
 
     setSettings(nextSettings);
 
-    const nextWinCondition = lastPlayedOfThisType?.winCondition || activeProfile?.winCondition || 'HIGH';
+    const nextWinCondition = activeProfile?.winCondition || lastPlayedOfThisType?.winCondition || 'HIGH';
     setSessionWinCondition(nextWinCondition);
     hydratedSetupGameRef.current = activeGameName;
   }, [activeGameName, gameHistory, gameProfiles, isGameStarted, setSessionWinCondition, viewMode, setSettings]);
@@ -237,55 +245,37 @@ const allAvailablePlayers = useMemo(() => {
     );
   }, [activeGameId, activeGameName, currentSessionId, currentWinCondition, players, rounds, saveSession, settings]);
 
-  const calculateTotal = useCallback((pId: string) => {
-    const sum = rounds.reduce((total, r) => total + (r.scores[pId] || 0), 0);
-    return settings.scoreDirection === 'DOWN' ? settings.target - sum : sum;
-  }, [rounds, settings.scoreDirection, settings.target]);
-
 // 1. First, strip out any null/ghost players
   const validPlayers = players.filter(p => p && p.id);
-  
+
+  const endState = evaluateCustomGameEnd({
+    rounds,
+    playerIds: validPlayers.map(p => p.id),
+    settings,
+    winCondition: currentWinCondition
+  });
+
+  const totals = endState.totals;
+  const calculateTotal = (pId: string) => totals[pId] ?? 0;
+
   // 2. Only check if the valid players have finished the round
   const lastRound = rounds[rounds.length - 1];
   const isRoundComplete = Boolean(lastRound) && validPlayers.length > 0 && validPlayers.every(p => 
     lastRound.scores[p.id] !== undefined && lastRound.scores[p.id] !== null
   );
 
-  const { isGameOver, currentWinner } = useMemo(() => {
-    if (!settings.target || settings.target <= 0 || !isRoundComplete) return { isGameOver: false, currentWinner: null };
-    
-    let over = false;
-    let winnerId: string | null = null;
-    let bestScore = currentWinCondition === 'LOW' ? Infinity : -Infinity;
+  const isGameOver = endState.isGameOver;
+  const isFinalRound = endState.targetReached && !endState.isGameOver;
+  const currentWinner = endState.winnerIds.length ? players.find(p => p.id === endState.winnerIds[0]) || null : null;
 
-    players.forEach(p => {
-      const total = calculateTotal(p.id);
-      if (settings.scoreDirection === 'UP' && total >= settings.target) {
-        over = true;
-        if (currentWinCondition === 'LOW') {
-          if (total < bestScore) { bestScore = total; winnerId = p.id; }
-        } else if (total > bestScore) { bestScore = total; winnerId = p.id; }
-      }
-      if (settings.scoreDirection === 'DOWN' && total <= 0) {
-        over = true;
-        if (currentWinCondition === 'LOW') {
-          if (total < bestScore) { bestScore = total; winnerId = p.id; }
-        } else if (total > bestScore) { bestScore = total; winnerId = p.id; }
-      }
-    });
-
-    const winningPlayer = players.find(p => p.id === winnerId);
-    return { isGameOver: over, currentWinner: winningPlayer };
-  }, [calculateTotal, currentWinCondition, isRoundComplete, players, settings.scoreDirection, settings.target]);
-
-  const leadingScore = useMemo(() => {
+  const leadingScore = (() => {
     if (validPlayers.length === 0) {
       return null;
     }
 
-    const totals = validPlayers.map((player) => calculateTotal(player.id));
-    return currentWinCondition === 'LOW' ? Math.min(...totals) : Math.max(...totals);
-  }, [calculateTotal, currentWinCondition, validPlayers]);
+    const playerTotals = validPlayers.map((player) => totals[player.id] ?? 0);
+    return currentWinCondition === 'LOW' ? Math.min(...playerTotals) : Math.max(...playerTotals);
+  })();
 
   useEffect(() => {
     if (validPlayers.length === 0 || rounds.length === 0 || isGameOver || !isRoundComplete) {
@@ -340,6 +330,7 @@ const allAvailablePlayers = useMemo(() => {
           endMode: settings.endMode || 'TARGET',
           target: settings.target || 0,
           roundLimit: settings.roundLimit || 0,
+          endTiming: settings.endTiming || 'FINISH_ROUND',
           createdAt: new Date().toISOString(),
           lastModified: new Date().toISOString()
         },
@@ -542,7 +533,7 @@ const allAvailablePlayers = useMemo(() => {
       winCondition: currentWinCondition
     }, gameIdForRecord, {
       markCompleted: true,
-      completedReason: isGameOver ? 'TARGET_REACHED' : 'MANUAL_FINISH'
+      completedReason: endState.completedReason ?? 'MANUAL_FINISH'
     });
 
     if (completedGame) {
@@ -614,7 +605,7 @@ const allAvailablePlayers = useMemo(() => {
       winCondition: currentWinCondition
     }, gameIdForRecord, {
       markCompleted: true,
-      completedReason: isGameOver ? 'TARGET_REACHED' : 'MANUAL_FINISH'
+      completedReason: endState.completedReason ?? 'MANUAL_FINISH'
     });
 
     if (!gameRecord) {
@@ -641,10 +632,43 @@ const allAvailablePlayers = useMemo(() => {
     router.push('/history');
   };
 
+  // Keep the saved game profile in step with edits made on the setup screen, so the
+  // next time this game is picked it loads the settings that were actually used.
+  const syncActiveProfileWithSetup = () => {
+    if (activeGameName === 'Custom Game') {
+      return;
+    }
+
+    const profile = gameProfiles.find((item) => item.name === activeGameName);
+    if (!profile) {
+      return;
+    }
+
+    const next = {
+      ...profile,
+      winCondition: currentWinCondition,
+      scoreDirection: settings.scoreDirection,
+      endMode: settings.endMode || 'TARGET',
+      target: settings.target || 0,
+      roundLimit: settings.roundLimit || 0,
+      endTiming: settings.endTiming || 'FINISH_ROUND'
+    };
+    const changed = (['winCondition', 'scoreDirection', 'endMode', 'target', 'roundLimit', 'endTiming'] as const)
+      .some((key) => next[key] !== profile[key]);
+    if (!changed) {
+      return;
+    }
+
+    const updated = { ...next, lastModified: new Date().toISOString() };
+    setGameProfiles((prevProfiles) => prevProfiles.map((item) => (item.name === activeGameName ? updated : item)));
+  };
+
   const handleStartOrResumeGame = () => {
     if (players.length === 0) {
       return;
     }
+
+    syncActiveProfileWithSetup();
 
     if (activeSession?.gameType && activeSession.gameType !== 'custom') {
       setShowSessionConflict(true);
@@ -672,6 +696,24 @@ const allAvailablePlayers = useMemo(() => {
     setActiveCell({ roundId, playerId });
     const existingScore = rounds.find(r => r.roundId === roundId)?.scores[playerId];
     setInputValue(existingScore !== undefined && existingScore !== null ? existingScore.toString() : '0');
+  };
+
+  const activeCellHasScore = Boolean(activeCell) && (() => {
+    const existing = rounds.find(r => r.roundId === activeCell!.roundId)?.scores[activeCell!.playerId];
+    return existing !== undefined && existing !== null;
+  })();
+
+  const clearActiveCell = () => {
+    if (!activeCell) return;
+    setRounds(rounds.map(r => {
+      if (r.roundId !== activeCell.roundId) return r;
+      const nextScores = { ...r.scores };
+      delete nextScores[activeCell.playerId];
+      return { ...r, scores: nextScores };
+    }));
+    setGridEditVersion((prev) => prev + 1);
+    setActiveCell(null);
+    setInputValue('0');
   };
 
   const submitScore = () => {
@@ -720,7 +762,7 @@ const allAvailablePlayers = useMemo(() => {
   }, [players]);
 
   return (
-    <main className="min-h-screen newsprint-page text-[#111] pb-32 transition-colors">
+    <main className={`min-h-screen newsprint-page text-[#111] transition-colors ${viewMode === 'SETUP' ? 'pb-32' : ''}`}>
       
       {showCelebration && (
         <div className="fixed inset-0 z-[100] pointer-events-none overflow-hidden">
@@ -820,8 +862,8 @@ const allAvailablePlayers = useMemo(() => {
               <div>
                 <label className="text-xs font-bold text-black/55 uppercase tracking-widest block mb-3">End Condition</label>
                 <div className="grid grid-cols-2 border border-black/20 bg-white mb-4">
-                  <button onClick={() => setSettings({ ...settings, endMode: 'TARGET', scoreDirection: 'UP' })} className={`py-2 text-sm font-bold transition-all border-r border-black/20 ${(settings.endMode || 'TARGET') === 'TARGET' ? 'bg-black text-white' : 'text-black/70 hover:bg-black/5'}`}>Target Score</button>
-                  <button onClick={() => setSettings({ ...settings, endMode: 'ROUNDS' })} className={`py-2 text-sm font-bold transition-all ${settings.endMode === 'ROUNDS' ? 'bg-black text-white' : 'text-black/70 hover:bg-black/5'}`}>Num of Rounds</button>
+                  <button onClick={() => setSettings({ ...settings, endMode: 'TARGET' })} className={`py-2 text-sm font-bold transition-all border-r border-black/20 ${(settings.endMode || 'TARGET') === 'TARGET' ? 'bg-black text-white' : 'text-black/70 hover:bg-black/5'}`}>Target Score</button>
+                  <button onClick={() => setSettings({ ...settings, endMode: 'ROUNDS', scoreDirection: 'UP' })} className={`py-2 text-sm font-bold transition-all ${settings.endMode === 'ROUNDS' ? 'bg-black text-white' : 'text-black/70 hover:bg-black/5'}`}>Num of Rounds</button>
                 </div>
 
                 {(settings.endMode || 'TARGET') === 'TARGET' && (
@@ -837,6 +879,17 @@ const allAvailablePlayers = useMemo(() => {
                       placeholder={settings.scoreDirection === 'UP' ? 'Target Score (Optional)' : 'Starting Score (e.g. 501)'}
                       className="w-full bg-white border border-black/20 rounded-none p-3 font-bold text-black outline-none focus:border-black"
                     />
+                    {settings.target > 0 && (
+                      <div>
+                        <label className="text-xs font-bold text-black/55 uppercase tracking-widest block mb-2 mt-3">
+                          {settings.scoreDirection === 'DOWN' ? 'When someone hits 0' : 'When someone hits the target'}
+                        </label>
+                        <div className="grid grid-cols-2 border border-black/20 bg-white">
+                          <button onClick={() => setSettings({ ...settings, endTiming: 'FINISH_ROUND' })} className={`py-2 text-sm font-bold transition-all border-r border-black/20 ${(settings.endTiming || 'FINISH_ROUND') === 'FINISH_ROUND' ? 'bg-black text-white' : 'text-black/70 hover:bg-black/5'}`}>Finish the Round</button>
+                          <button onClick={() => setSettings({ ...settings, endTiming: 'IMMEDIATE' })} className={`py-2 text-sm font-bold transition-all ${settings.endTiming === 'IMMEDIATE' ? 'bg-black text-white' : 'text-black/70 hover:bg-black/5'}`}>End Immediately</button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -931,8 +984,8 @@ const allAvailablePlayers = useMemo(() => {
             <button onClick={() => setViewMode('SETUP')} className="h-10 px-3 bg-white border border-black/20 text-black rounded-none flex items-center justify-center text-sm font-bold active:scale-95 transition">Game Setup</button>
           </div>
 
-          <div className="pt-16 px-4">
-             <div className="sticky top-16 z-40 bg-[#f6f6f2]/95 backdrop-blur-md pt-2 pb-3 mb-3">
+          <div className="pt-16 px-4 flex flex-col h-[100dvh] pb-[calc(84px+env(safe-area-inset-bottom))]">
+            <div className="shrink-0 pt-2 pb-3">
               <div className="flex bg-white border border-black/20 p-1 rounded-none">
                 <button onClick={() => setViewMode('GRID')} className={`flex-1 py-2 rounded-none text-sm font-bold transition-all ${viewMode === 'GRID' ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}>Score Grid</button>
                 <button onClick={() => setViewMode('GRAPH')} className={`flex-1 py-2 rounded-none text-sm font-bold transition-all ${viewMode === 'GRAPH' ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}>Live Graph</button>
@@ -940,9 +993,13 @@ const allAvailablePlayers = useMemo(() => {
             </div>
 
             {viewMode === 'GRID' && (
-              <div className="animate-in fade-in pb-60">
-                <div className="bg-white border border-black/20 rounded-none overflow-hidden mb-8">
-                  <div className="overflow-x-auto overflow-y-visible scrollbar-hide">
+              <>
+                {isFinalRound && (
+                  <div className="shrink-0 mb-3 border border-black bg-black px-3 py-2 text-center text-sm font-black uppercase tracking-[0.12em] text-white">
+                    Final round! Finish the round to settle it.
+                  </div>
+                )}
+                <div className="min-h-0 bg-white border border-black/20 rounded-none overflow-auto overscroll-contain scrollbar-hide">
                     <table className="w-full table-fixed min-w-max border-collapse">
                       <colgroup>
                         <col className="w-16" />
@@ -952,7 +1009,7 @@ const allAvailablePlayers = useMemo(() => {
                       </colgroup>
                       <thead>
                         <tr>
-                          <th className="w-16 sticky left-0 top-0 z-30 bg-[#f6f6f2] border border-black/10 py-3 text-xs font-bold text-black/55 uppercase tracking-wider">
+                          <th className="w-16 sticky left-0 top-0 z-40 bg-[#f6f6f2] border border-black/10 py-3 text-xs font-bold text-black/55 uppercase tracking-wider">
                             Rnd
                           </th>
                           {validPlayers.map((p) => (
@@ -1000,23 +1057,21 @@ const allAvailablePlayers = useMemo(() => {
                     </tbody>
                     <tfoot className="bg-black text-white border-t border-black">
                       <tr>
-                        <td className="w-16 p-4 font-bold border-r border-white/10 text-xs uppercase opacity-60 text-center sticky left-0 z-10 bg-black">Tot</td>
+                        <td className="w-16 p-4 font-bold border-r border-white/10 text-xs uppercase text-white/60 text-center sticky left-0 bottom-0 z-30 bg-black">Tot</td>
                         {validPlayers.map((p) => {
                           const total = calculateTotal(p.id);
                           const isWinner = isRoundComplete && leadingScore !== null && total === leadingScore;
                           return (
-                            <td key={p.id} className={`w-28 p-4 font-black text-xl text-center ${isWinner ? 'text-white' : ''}`}>
+                            <td key={p.id} className={`w-28 p-4 font-black text-xl text-center sticky bottom-0 z-20 bg-black ${isWinner ? 'text-white' : ''}`}>
                               {total}
                             </td>
                           );
                         })}
                       </tr>
                     </tfoot></table>
-                  </div>
                 </div>
 
-                <div className="fixed bottom-[calc(116px+env(safe-area-inset-bottom))] left-0 right-0 z-40 mx-auto w-full max-w-screen-md px-4">
-                  <div className="rounded-none border border-black/20 bg-[#f6f6f2]/95 p-3 backdrop-blur-md">
+                <div className="shrink-0 mt-3 rounded-none border border-black/20 bg-[#f6f6f2] p-3">
                     <div className="flex flex-row gap-2">
                       {isGameOver ? (
                         <button
@@ -1040,149 +1095,38 @@ const allAvailablePlayers = useMemo(() => {
                       )}
                       <button
                         onClick={handleSaveAndClose}
-                        className={`flex-1 p-4 rounded-none font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${isGameOver ? 'bg-black text-white' : 'bg-black text-white'}`}
+                        className={`flex-1 p-4 rounded-none font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98] bg-black text-white`}
                       >
-                        {isGameOver ? 'Finish & Close' : 'Finish & Close'}
+                        Finish & Close
                       </button>
                     </div>
-                  </div>
                 </div>
-              </div>
+              </>
             )}
-            
+
             {viewMode === 'GRAPH' && (
-              <div className="animate-in fade-in">
-                <div className="flex flex-wrap gap-3 mb-4 justify-center bg-[#fbfbf8] p-3 rounded-none border border-black/20">
-                  {players.map((p, index) => (
-                    <div key={p.id} className="flex items-center gap-2 text-sm font-bold bg-white px-2 py-1 rounded-none border border-black/20">
-                      <svg width="28" height="12" viewBox="0 0 28 12" aria-hidden="true">
-                        <line
-                          x1="1"
-                          y1="6"
-                          x2="27"
-                          y2="6"
-                          stroke={graphLineStyles[index]?.stroke}
-                          strokeWidth={graphLineStyles[index]?.strokeWidth}
-                          strokeDasharray={graphLineStyles[index]?.strokeDasharray || undefined}
-                          strokeLinecap="butt"
-                        />
-                      </svg>
-                      <span>{p.isCloudUser ? formatFirstName(p.name) : p.name.split(' ')[0] || p.name}</span>
-                    </div>
-                  ))}
-                </div>
-                <div className="bg-white p-4 rounded-none border border-black/20 overflow-hidden">
-                  
-                  {/* Expanded SVG viewBox to 480 wide to leave 80px room on the right for labels */}
-                  <svg viewBox={`0 -20 480 240`} className="w-full h-auto overflow-visible">
-                    {(() => {
-                      const roundCount = Math.max(rounds.length, 1);
-                      const xForRound = (roundNumber: number) => (roundNumber / roundCount) * 400;
-                      const pointsData = players.map((p, index) => {
-                        let runningTotal = settings.scoreDirection === 'DOWN' ? settings.target : 0;
-                        const points = [runningTotal];
-                        rounds.forEach(r => {
-                          if (settings.scoreDirection === 'DOWN') runningTotal -= (r.scores[p.id] || 0);
-                          else runningTotal += (r.scores[p.id] || 0);
-                          points.push(runningTotal);
-                        });
-                        return {
-                          name: p.isCloudUser ? formatFirstName(p.name) : p.name.split(' ')[0] || p.name,
-                          color: graphLineStyles[index]?.stroke || '#111111',
-                          strokeWidth: graphLineStyles[index]?.strokeWidth || 3,
-                          strokeDasharray: graphLineStyles[index]?.strokeDasharray || '',
-                          finalScore: runningTotal,
-                          points
-                        };
-                      });
-                      
-                      const allScores = pointsData.flatMap(d => d.points);
-                      const max = Math.max(...allScores, 10);
-                      const min = Math.min(...allScores, 0);
-                      const range = max - min || 1;
-                      
-                      // 1. Calculate Target Y coordinates for the labels
-                      const labelData = pointsData.map(d => ({
-                        ...d,
-                        targetY: 200 - ((d.finalScore - min) / range) * 200
-                      })).sort((a, b) => a.targetY - b.targetY); // Sort by vertical position to detect overlaps
-                      
-                      // 2. Anti-collision algorithm (push labels down if they overlap)
-                      for (let i = 1; i < labelData.length; i++) {
-                        if (labelData[i].targetY - labelData[i - 1].targetY < 18) {
-                          labelData[i].targetY = labelData[i - 1].targetY + 18;
-                        }
-                      }
-
-                      return (
-                        <>
-                          {/* X-axis Round Grid */}
-                          {Array.from({ length: roundCount }, (_, idx) => idx + 1).map((roundNumber) => (
-                            <line
-                              key={`x-grid-${roundNumber}`}
-                              x1={xForRound(roundNumber)}
-                              y1="0"
-                              x2={xForRound(roundNumber)}
-                              y2="200"
-                              stroke="#d1d1cb"
-                              strokeWidth="1"
-                            />
-                          ))}
-
-                          {/* Zero Line */}
-                          {min < 0 && <line x1="0" y1={200 - ((0 - min) / range) * 200} x2="400" y2={200 - ((0 - min) / range) * 200} stroke="#7a7a7a" strokeDasharray="4" />}
-
-                          {/* X-axis Baseline */}
-                          <line x1="0" y1="200" x2="400" y2="200" stroke="#6f6f69" strokeWidth="1.2" />
-
-                          {/* X-axis Round Labels */}
-                          {Array.from({ length: roundCount }, (_, idx) => idx + 1).map((roundNumber) => (
-                            <text
-                              key={`x-label-${roundNumber}`}
-                              x={xForRound(roundNumber)}
-                              y="216"
-                              textAnchor="middle"
-                              fill="#4a4a44"
-                              fontSize="11"
-                              fontWeight="700"
-                            >
-                              R{roundNumber}
-                            </text>
-                          ))}
-                          
-                          {/* The Lines */}
-                          {pointsData.map((d, i) => (
-                            <polyline
-                              key={`line-${i}`}
-                              points={d.points.map((s, idx) => `${(idx / roundCount) * 400},${200 - ((s - min) / range) * 200}`).join(' ')}
-                              fill="none"
-                              stroke={d.color}
-                              strokeWidth={d.strokeWidth}
-                              strokeDasharray={d.strokeDasharray || undefined}
-                              strokeLinecap="butt"
-                              strokeLinejoin="miter"
-                            />
-                          ))}
-
-                          {/* The Collision-Detected Labels */}
-                          {labelData.map((d, i) => (
-                             <text
-                               key={`label-${i}`}
-                               x="408" 
-                               y={d.targetY + 5} // Vertically center on its anchor point
-                               fill={d.color}
-                               fontSize="14"
-                               fontWeight="bold"
-                               className=""
-                             >
-                               {d.name} {d.finalScore}
-                             </text>
-                          ))}
-                        </>
-                      );
-                    })()}
-                  </svg>
-                </div>
+              <div className="animate-in fade-in flex-1 min-h-0">
+                <ScoreGraph
+                  roundCount={Math.max(rounds.length, 1)}
+                  series={players.map((p, index) => {
+                    const isCountDown = settings.endMode !== 'ROUNDS' && settings.scoreDirection === 'DOWN';
+                    let runningTotal = isCountDown ? settings.target : 0;
+                    const points = [runningTotal];
+                    rounds.forEach(r => {
+                      runningTotal += isCountDown ? -(r.scores[p.id] || 0) : (r.scores[p.id] || 0);
+                      points.push(runningTotal);
+                    });
+                    return {
+                      id: p.id,
+                      name: p.isCloudUser ? formatFirstName(p.name) : p.name.split(' ')[0] || p.name,
+                      color: graphLineStyles[index]?.stroke || '#111111',
+                      strokeWidth: graphLineStyles[index]?.strokeWidth || 3,
+                      strokeDasharray: graphLineStyles[index]?.strokeDasharray || '',
+                      finalScore: runningTotal,
+                      points
+                    };
+                  })}
+                />
               </div>
             )}
           </div>
@@ -1199,6 +1143,7 @@ const allAvailablePlayers = useMemo(() => {
         }
         displayValue={inputValue}
         onSubmit={submitScore}
+        onClearCell={activeCellHasScore ? clearActiveCell : undefined}
       >
         <div className="grid grid-cols-3 gap-2 mb-3">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(num => (
