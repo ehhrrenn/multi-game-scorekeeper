@@ -1,69 +1,612 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * THEMES
+ * ------
+ * Every colour in the app comes from the variables below. Tailwind's `black` and
+ * `white` are pointed at --ink and --paper, so classes like `bg-black`,
+ * `text-black/55` and `bg-white` follow the active theme. A theme is picked by
+ * setting `data-theme` on <html> (boot script in lib/themes.ts, picker in app/components/ThemePicker.tsx).
+ */
+@theme inline {
+  --color-black: var(--ink);
+  --color-white: var(--paper);
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-muted: var(--muted);
+  --color-disabled: var(--disabled);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --font-sans: var(--theme-font-body);
+  --font-display: var(--theme-font-display);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ---------- Newsprint (default) ---------- */
+:root {
+  --ink: #111111;
+  --paper: #ffffff;
+  --canvas: #f6f6f2;
+  --panel: #fbfbf8;
+  --muted: #ecece7;
+  --disabled: #d9d9d3;
+  --accent: #c8901a;
+  --danger: #b42318;
+  --texture:
+    linear-gradient(rgba(0, 0, 0, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.02) 1px, transparent 1px);
+  --texture-size: 4px 4px, 4px 4px;
+  --theme-font-body: Arial, Helvetica, sans-serif;
+  --theme-font-display: Georgia, 'Times New Roman', serif;
+  --graph-grid: #d1d1cb;
+  --graph-axis: #6f6f69;
+  --graph-label: #4a4a44;
+  --series-1: #111111;
+  --series-2: #2e2e2e;
+  --series-3: #4a4a4a;
+  --series-4: #666666;
+  --series-5: #7a7a7a;
+  --series-6: #909090;
+  --series-7: #3a3a3a;
+  --series-8: #555555;
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not([data-theme]),
+  :root[data-theme='newsprint'] {
+    --ink: #eeeeea;
+    --paper: #151514;
+    --canvas: #0c0c0b;
+    --panel: #181817;
+    --muted: #2a2a27;
+    --disabled: #3a3a36;
+    --accent: #e0aa3e;
+    --danger: #f97066;
+    --texture:
+      linear-gradient(rgba(208, 217, 153, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(208, 217, 153, 0.045) 1px, transparent 1px);
+    --graph-grid: #34342f;
+    --graph-axis: #8d8d85;
+    --graph-label: #b5b5ad;
+    --series-1: #f2f2ee;
+    --series-2: #d6d6d0;
+    --series-3: #bababa;
+    --series-4: #9e9e9a;
+    --series-5: #8a8a86;
+    --series-6: #767672;
+    --series-7: #c8c8c2;
+    --series-8: #acaca6;
+    color-scheme: dark;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------- Clean: quiet, modern, follows light/dark ---------- */
+:root[data-theme='clean'] {
+  --ink: #16181b;
+  --paper: #ffffff;
+  --canvas: #f3f3f0;
+  --panel: #fafaf8;
+  --muted: #e7e7e3;
+  --disabled: #d3d3ce;
+  --accent: #2e6b52;
+  --danger: #b42318;
+  --texture: none;
+  --texture-size: auto;
+  --theme-font-body: 'Helvetica Neue', Helvetica, 'Segoe UI', Roboto, Arial, sans-serif;
+  --theme-font-display: 'Helvetica Neue', Helvetica, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-weight-black: 700;
+  --graph-grid: #e2e2de;
+  --graph-axis: #8b8b86;
+  --graph-label: #5d5d59;
+  --series-1: #16181b;
+  --series-2: #2e6b52;
+  --series-3: #b4632a;
+  --series-4: #3d5a8a;
+  --series-5: #8b3a5e;
+  --series-6: #6f7d2c;
+  --series-7: #0f6f78;
+  --series-8: #7a7a75;
+  color-scheme: light;
 }
 
-.newsprint-page {
-  background-color: #f6f6f2;
-  background-image:
-    linear-gradient(rgba(0, 0, 0, 0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.02) 1px, transparent 1px);
-  background-size: 4px 4px, 4px 4px;
-  color: #111;
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='clean'] {
+    --ink: #ececea;
+    --paper: #1b1c1f;
+    --canvas: #121315;
+    --panel: #18191c;
+    --muted: #2a2b2f;
+    --disabled: #3a3b40;
+    --accent: #5fb08e;
+    --danger: #f97066;
+    --graph-grid: #2c2d31;
+    --graph-axis: #8b8c92;
+    --graph-label: #a9aab0;
+    --series-1: #ececea;
+    --series-2: #5fb08e;
+    --series-3: #e08a4f;
+    --series-4: #7d9bd1;
+    --series-5: #d47aa2;
+    --series-6: #a9b85a;
+    --series-7: #4fb6bf;
+    --series-8: #9a9a95;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='clean'] .font-display {
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+/* ---------- Vaporwave Mall ---------- */
+:root[data-theme='vaporwave'] {
+  --ink: #2b0a4a;
+  --paper: #fff4fd;
+  --canvas: #ffd9f4;
+  --panel: #fff0fb;
+  --muted: #f1d2ff;
+  --disabled: #e2c6ea;
+  --accent: #00b8e6;
+  --danger: #e0115f;
+  --texture:
+    linear-gradient(rgba(185, 103, 255, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(1, 205, 254, 0.18) 1px, transparent 1px),
+    linear-gradient(180deg, #ffd1f1 0%, #e6d4ff 45%, #c9f6ff 100%);
+  --texture-size: 28px 28px, 28px 28px, 100% 100%;
+  --theme-font-body: 'Trebuchet MS', Verdana, sans-serif;
+  --theme-font-display: 'Times New Roman', Times, serif;
+  --graph-grid: #ecc4f2;
+  --graph-axis: #8a4fb8;
+  --graph-label: #6b2c96;
+  --series-1: #ff2a8a;
+  --series-2: #00a6d6;
+  --series-3: #7a04eb;
+  --series-4: #ff8a00;
+  --series-5: #00a878;
+  --series-6: #c41bd6;
+  --series-7: #2b0a4a;
+  --series-8: #5b6cff;
+  color-scheme: light;
+}
+
+:root[data-theme='vaporwave'] body,
+:root[data-theme='vaporwave'] .newsprint-page {
+  background-attachment: fixed;
+}
+
+:root[data-theme='vaporwave'] .font-display {
+  font-style: italic;
+  background: linear-gradient(90deg, #ff2a8a, #7a04eb 45%, #00a6d6);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: vapor-shimmer 6s ease-in-out infinite alternate;
+}
+
+:root[data-theme='vaporwave'] button.bg-black {
+  background-image: linear-gradient(135deg, #7a04eb 0%, #ff2a8a 100%);
+  box-shadow: 0 0 14px rgba(255, 42, 138, 0.45), 0 0 2px rgba(1, 205, 254, 0.9) inset;
+}
+
+:root[data-theme='vaporwave'] .bg-black .font-display,
+:root[data-theme='vaporwave'] .bg-black.font-display {
+  color: var(--paper);
+  background: none;
+  animation: none;
+}
+
+@keyframes vapor-shimmer {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+/* ---------- Comic Sans Catastrophe ---------- */
+:root[data-theme='comic'] {
+  --ink: #1d1db8;
+  --paper: #fffef4;
+  --canvas: #ffe94f;
+  --panel: #fffbe3;
+  --muted: #ffd3ea;
+  --disabled: #eadfa8;
+  --accent: #ff3b30;
+  --danger: #e00000;
+  --texture: radial-gradient(rgba(255, 59, 48, 0.22) 1.5px, transparent 1.6px);
+  --texture-size: 12px 12px;
+  --theme-font-body: 'Comic Sans MS', 'Comic Sans', var(--font-comic-neue), 'Chalkboard SE', cursive;
+  --theme-font-display: 'Comic Sans MS', 'Comic Sans', var(--font-comic-neue), 'Chalkboard SE', cursive;
+  --graph-grid: #f2d66b;
+  --graph-axis: #1d1db8;
+  --graph-label: #1d1db8;
+  --series-1: #1d1db8;
+  --series-2: #ff3b30;
+  --series-3: #00a03c;
+  --series-4: #ff7a00;
+  --series-5: #b400c8;
+  --series-6: #0091d9;
+  --series-7: #7a4a00;
+  --series-8: #ff2a8a;
+  color-scheme: light;
+}
+
+:root[data-theme='comic'] .font-display {
+  text-shadow: 2px 2px 0 var(--accent);
+}
+
+:root[data-theme='comic'] .border {
+  border-width: 2px;
+}
+
+:root[data-theme='comic'] button:active {
+  animation: comic-boing 0.35s ease-out;
+}
+
+:root[data-theme='comic'] .grid > button:nth-child(odd) {
+  rotate: -0.8deg;
+}
+
+:root[data-theme='comic'] .grid > button:nth-child(even) {
+  rotate: 0.7deg;
+}
+
+:root[data-theme='comic'] h1.font-display {
+  animation: comic-wobble 3.2s ease-in-out infinite;
+  transform-origin: left center;
+}
+
+@keyframes comic-boing {
+  0% { transform: scale(1) rotate(0deg); }
+  40% { transform: scale(0.94) rotate(-2deg); }
+  70% { transform: scale(1.04) rotate(1.5deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes comic-wobble {
+  0%, 100% { transform: rotate(-1deg); }
+  50% { transform: rotate(1.2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme] *,
+  :root[data-theme] *::before,
+  :root[data-theme] *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/*
+ * ---------- Theme shapes & surfaces ----------
+ * Beyond colour: corners, borders, shadows and the feel of buttons, cards, tabs,
+ * sheets, the header, the bottom nav and the dice. These rules sit outside
+ * Tailwind's layers on purpose so they win over utility classes. Table cells,
+ * round avatars/pips and the graph are left alone so grids stay readable.
+ *
+ * Shared selectors:
+ *   card    – a bordered box:            [class~="border"]
+ *   tabs    – segmented control track:   .p-1[class~="border"], .grid-cols-2[class~="border"]
+ *   sheet   – bottom sheet:              .fixed.bottom-0.border-t.border-x
+ *   dialog  – centred modal box:         .fixed.inset-0 > .relative
+ *   header  – fixed page header:         .fixed.top-0.h-16
+ *   grid    – score grid scroller:       .overflow-auto.overscroll-contain
+ */
+
+/* ===== Clean: soft corners, hairlines, gentle depth, iOS-style segmented tabs ===== */
+:root[data-theme='clean'] :is(div, a, label, section, span, input, select, textarea)[class~="border"]:not(.rounded-full),
+:root[data-theme='clean'] button:not(.rounded-full) {
+  border-radius: 12px;
+}
+:root[data-theme='clean'] :is(input, select, textarea):not(.rounded-full) {
+  border-radius: 10px;
+}
+:root[data-theme='clean'] :is(div, a, section)[class~="border"]:is(.bg-panel, .bg-white) {
+  border-color: color-mix(in oklab, var(--ink) 9%, transparent);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 6px 16px -8px rgba(16, 24, 40, 0.12);
+}
+:root[data-theme='clean'] button.bg-black {
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.2);
+}
+:root[data-theme='clean'] button.bg-white[class~="border"] {
+  border-color: color-mix(in oklab, var(--ink) 12%, transparent);
+}
+/* Segmented controls: grey track, white raised thumb */
+:root[data-theme='clean'] :is(.p-1, .grid-cols-2)[class~="border"] {
+  background: var(--muted);
+  border-color: transparent;
+  box-shadow: none;
+  padding: 3px;
+  gap: 3px;
+  overflow: hidden;
+}
+:root[data-theme='clean'] :is(.p-1, .grid-cols-2)[class~="border"] > button {
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: color-mix(in oklab, var(--ink) 60%, transparent);
+}
+:root[data-theme='clean'] :is(.p-1, .grid-cols-2)[class~="border"] > button.bg-black {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.16);
+}
+/* Quiet labels: sentence case instead of spaced-out capitals */
+:root[data-theme='clean'] .uppercase {
+  text-transform: none;
+  letter-spacing: 0;
+}
+:root[data-theme='clean'] .ui-hero {
+  border: 0;
+  padding: 8px 0 4px;
+}
+:root[data-theme='clean'] .fixed.top-0.h-16 {
+  background: color-mix(in oklab, var(--canvas) 82%, transparent);
+  backdrop-filter: saturate(1.6) blur(14px);
+  border-bottom-color: color-mix(in oklab, var(--ink) 8%, transparent);
+}
+:root[data-theme='clean'] .overflow-auto.overscroll-contain {
+  border-radius: 14px;
+}
+:root[data-theme='clean'] .overflow-auto.overscroll-contain :is(td, th) {
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+:root[data-theme='clean'] .fixed.bottom-0.border-t.border-x {
+  border-radius: 20px 20px 0 0;
+  border: 0;
+  box-shadow: 0 -8px 30px rgba(16, 24, 40, 0.18);
+}
+:root[data-theme='clean'] .fixed.inset-0 > .relative {
+  border-radius: 18px;
+  border-width: 1px;
+  box-shadow: 0 24px 60px -12px rgba(16, 24, 40, 0.35);
+}
+:root[data-theme='clean'] .ui-nav {
+  margin: 0 12px calc(8px + env(safe-area-inset-bottom));
+  border: 1px solid color-mix(in oklab, var(--ink) 8%, transparent);
+  border-radius: 20px;
+  background: color-mix(in oklab, var(--paper) 88%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 8px 24px -10px rgba(16, 24, 40, 0.3);
+}
+:root[data-theme='clean'] .ui-die {
+  border-radius: 14px;
+  border-width: 1px;
+  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.15);
+}
+
+/* ===== Vaporwave Mall: pills, frosted glass, neon edges, a setting sun ===== */
+:root[data-theme='vaporwave'] :is(div, a, label, section, span)[class~="border"]:not(.rounded-full) {
+  border-radius: 22px;
+}
+:root[data-theme='vaporwave'] button:not(.rounded-full),
+:root[data-theme='vaporwave'] :is(input, select, textarea):not(.rounded-full) {
+  border-radius: 999px;
+}
+:root[data-theme='vaporwave'] :is(div, a, section)[class~="border"]:is(.bg-panel, .bg-white) {
+  background-color: rgba(255, 244, 253, 0.62);
+  backdrop-filter: blur(10px) saturate(1.4);
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 0 0 1px rgba(185, 103, 255, 0.35),
+    0 10px 30px -10px rgba(122, 4, 235, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+:root[data-theme='vaporwave'] button.bg-white[class~="border"] {
+  background: linear-gradient(180deg, #ffffff 0%, #f3e6ff 100%);
+  border-color: rgba(185, 103, 255, 0.55);
+  box-shadow: inset 0 1px 0 #fff, 0 2px 8px rgba(122, 4, 235, 0.15);
+}
+:root[data-theme='vaporwave'] button.bg-black:active {
+  filter: brightness(1.15) saturate(1.2);
+}
+:root[data-theme='vaporwave'] :is(.p-1, .grid-cols-2)[class~="border"] {
+  border-radius: 999px;
+  padding: 4px;
+  overflow: hidden;
+}
+:root[data-theme='vaporwave'] :is(.p-1, .grid-cols-2)[class~="border"] > button {
+  border: 0;
+}
+:root[data-theme='vaporwave'] .ui-hero {
+  border: 0;
+  padding: 18px 0 64px;
+  overflow: hidden;
+}
+/* Striped sunset sun sinking behind the title */
+:root[data-theme='vaporwave'] .ui-hero::before {
+  content: '';
+  position: absolute;
+  right: -78px;
+  top: 6px;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 58%, rgba(255, 217, 244, 0.95) 58% 62%, transparent 62% 70%, rgba(255, 217, 244, 0.95) 70% 75%, transparent 75% 82%, rgba(255, 217, 244, 0.95) 82% 88%),
+    linear-gradient(180deg, #fff36b 0%, #ff9a5a 45%, #ff2a8a 100%);
+  opacity: 0.85;
+  z-index: 0;
+  pointer-events: none;
+}
+/* Neon horizon line */
+:root[data-theme='vaporwave'] .ui-hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 40px;
+  height: 3px;
+  background: linear-gradient(90deg, #00a6d6, #ff2a8a, #7a04eb);
+  box-shadow: 0 0 12px #ff2a8a, 0 0 24px #00a6d6;
+}
+:root[data-theme='vaporwave'] .ui-hero > * {
+  position: relative;
+  z-index: 1;
+}
+:root[data-theme='vaporwave'] .fixed.top-0.h-16 {
+  background: rgba(255, 240, 251, 0.7);
+  backdrop-filter: blur(14px) saturate(1.5);
+  border-bottom: 0;
+  box-shadow: 0 2px 0 rgba(255, 42, 138, 0.55), 0 6px 18px rgba(0, 166, 214, 0.25);
+}
+:root[data-theme='vaporwave'] .overflow-auto.overscroll-contain {
+  border-radius: 22px;
+}
+:root[data-theme='vaporwave'] .overflow-auto.overscroll-contain :is(td, th) {
+  border-color: rgba(185, 103, 255, 0.25);
+}
+:root[data-theme='vaporwave'] tfoot td {
+  background-image: linear-gradient(135deg, #3b0a66, #7a04eb);
+}
+:root[data-theme='vaporwave'] .fixed.bottom-0.border-t.border-x {
+  border-radius: 28px 28px 0 0;
+  border-color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 240, 251, 0.85);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 -4px 0 rgba(255, 42, 138, 0.5), 0 -12px 40px rgba(122, 4, 235, 0.3);
+}
+:root[data-theme='vaporwave'] .fixed.inset-0 > .relative {
+  border-radius: 28px;
+  box-shadow: 0 0 0 2px #ff2a8a, 0 0 30px rgba(0, 166, 214, 0.6);
+}
+:root[data-theme='vaporwave'] .ui-nav {
+  margin: 0 14px calc(10px + env(safe-area-inset-bottom));
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 240, 251, 0.72);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: 0 0 0 1px rgba(255, 42, 138, 0.4), 0 10px 30px -8px rgba(122, 4, 235, 0.45);
+}
+:root[data-theme='vaporwave'] .ui-die {
+  border-radius: 16px;
+  border-color: rgba(255, 255, 255, 0.9);
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(241, 210, 255, 0.9));
+  box-shadow: 0 0 12px rgba(255, 42, 138, 0.4), inset 0 2px 0 #fff;
+}
+
+/* ===== Comic Sans Catastrophe: fat ink outlines, hand-drawn corners, hard shadows ===== */
+:root[data-theme='comic'] :is(div, a, label, section, span)[class~="border"]:not(.rounded-full) {
+  border-width: 3px;
+  border-color: var(--ink);
+  border-radius: 18px 6px 22px 8px / 8px 20px 6px 18px;
+}
+:root[data-theme='comic'] button:not(.rounded-full) {
+  border-radius: 14px 5px 16px 6px / 6px 14px 5px 16px;
+}
+:root[data-theme='comic'] button[class~="border"],
+:root[data-theme='comic'] :is(input, select, textarea)[class~="border"] {
+  border-width: 3px;
+  border-color: var(--ink);
+}
+:root[data-theme='comic'] :is(input, select, textarea) {
+  border-radius: 10px 4px 12px 5px;
+}
+:root[data-theme='comic'] :is(div, a, section)[class~="border"]:is(.bg-panel, .bg-white),
+:root[data-theme='comic'] button:is(.bg-white, .bg-black, .bg-panel, .bg-muted) {
+  box-shadow: 4px 4px 0 var(--ink);
+}
+:root[data-theme='comic'] button:is(.bg-white, .bg-black, .bg-panel, .bg-muted):active {
+  box-shadow: 1px 1px 0 var(--ink);
+  translate: 3px 3px;
+}
+:root[data-theme='comic'] :is(.p-1, .grid-cols-2)[class~="border"] {
+  padding: 4px;
+  gap: 6px;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+:root[data-theme='comic'] :is(.p-1, .grid-cols-2)[class~="border"] > button {
+  border: 0;
+  box-shadow: none;
+}
+:root[data-theme='comic'] :is(.p-1, .grid-cols-2)[class~="border"] > button.bg-black {
+  background: var(--accent);
+  color: var(--paper);
+  box-shadow: 2px 2px 0 var(--ink);
+  rotate: -1.5deg;
+}
+:root[data-theme='comic'] .ui-hero {
+  border-width: 4px 0;
+  border-style: dashed;
+  border-color: var(--ink);
+  padding: 18px 0;
+}
+/* POW! starburst */
+:root[data-theme='comic'] .ui-hero::after {
+  content: 'POW!';
+  position: absolute;
+  right: 6px;
+  bottom: -34px;
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  font-family: var(--theme-font-display);
+  font-weight: 700;
+  font-size: 19px;
+  color: var(--paper);
+  background: var(--accent);
+  clip-path: polygon(50% 0%, 61% 25%, 88% 12%, 76% 39%, 100% 50%, 76% 61%, 88% 88%, 61% 75%, 50% 100%, 39% 75%, 12% 88%, 24% 61%, 0% 50%, 24% 39%, 12% 12%, 39% 25%);
+  rotate: 12deg;
+  animation: comic-wobble 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+:root[data-theme='comic'] .fixed.top-0.h-16 {
+  border-bottom: 4px solid var(--ink);
+  box-shadow: 0 4px 0 var(--accent);
+}
+:root[data-theme='comic'] .overflow-auto.overscroll-contain {
+  border-width: 3px;
+  border-color: var(--ink);
+  border-radius: 14px 6px 16px 8px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+:root[data-theme='comic'] .overflow-auto.overscroll-contain :is(td, th) {
+  border-width: 2px;
+  border-color: color-mix(in oklab, var(--ink) 35%, transparent);
+}
+:root[data-theme='comic'] .fixed.bottom-0.border-t.border-x {
+  border: 4px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 34px 26px 0 0 / 26px 34px 0 0;
+  box-shadow: 0 -6px 0 var(--accent);
+}
+:root[data-theme='comic'] .fixed.inset-0 > .relative {
+  border: 4px solid var(--ink);
+  border-radius: 30px 10px 34px 12px / 12px 30px 10px 34px;
+  box-shadow: 8px 8px 0 var(--ink);
+  rotate: -1deg;
+}
+:root[data-theme='comic'] .ui-nav {
+  border-top: 4px solid var(--ink);
+  background-image: radial-gradient(rgba(29, 29, 184, 0.14) 1.4px, transparent 1.5px);
+  background-size: 9px 9px;
+}
+:root[data-theme='comic'] .ui-die {
+  border-width: 3px;
+  border-color: var(--ink);
+  border-radius: 16px 7px 18px 8px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+/* ---------- Shared surfaces ---------- */
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--theme-font-body);
+}
+
+.newsprint-page,
+.newsprint-header {
+  background-color: var(--canvas);
+  background-image: var(--texture);
+  background-size: var(--texture-size);
+  color: var(--ink);
 }
 
 .newsprint-sticky {
-  background-color: #f8f8f5;
-  color: #111;
-}
-
-.newsprint-header {
-  background-color: #f6f6f2;
-  background-image:
-    linear-gradient(rgba(0, 0, 0, 0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.02) 1px, transparent 1px);
-  background-size: 4px 4px, 4px 4px;
-}
-
-@media (prefers-color-scheme: dark) {
-  .newsprint-page,
-  .newsprint-nav,
-  .newsprint-sticky {
-    filter: invert(1) hue-rotate(180deg);
-  }
-
-  .newsprint-invert {
-    filter: invert(1) hue-rotate(180deg);
-  }
-
-  .newsprint-header {
-    background-color: #080908;
-    background-image:
-      linear-gradient(rgba(208, 217, 153, 0.07) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(208, 217, 153, 0.055) 1px, transparent 1px);
-  }
+  background-color: var(--panel);
+  color: var(--ink);
 }
 
 .choosy-dark {

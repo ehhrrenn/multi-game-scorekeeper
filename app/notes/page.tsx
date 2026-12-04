@@ -11,6 +11,7 @@ import {
   type SharedNoteItem,
   writeLocalSharedNotes,
 } from '../../lib/sharedNotes';
+import ThemeIcon from '../components/ThemeIcon';
 
 export default function NotesPage() {
   const [notes, setNotes] = useState<SharedNoteItem[]>(() => (db ? [] : readLocalSharedNotes()));
@@ -98,9 +99,9 @@ export default function NotesPage() {
 
   return (
     <main className="min-h-screen newsprint-page pb-32 text-black animate-in fade-in slide-in-from-bottom-2">
-      <div className="sticky top-0 z-40 border-b border-black/20 bg-[#f8f8f5]/95 backdrop-blur-md">
+      <div className="sticky top-0 z-40 border-b border-black/20 bg-panel/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-screen-md items-center justify-between px-4">
-          <h1 className="text-2xl font-black text-[#111] [font-family:Georgia,'Times_New_Roman',serif]">Shared Notes</h1>
+          <h1 className="text-2xl font-black text-black font-display">Shared Notes</h1>
           <span className="border border-black/20 bg-white px-3 py-1 text-xs font-black uppercase tracking-[0.08em] text-black/70">
             {remainingCount} Remaining
           </span>
@@ -108,7 +109,7 @@ export default function NotesPage() {
       </div>
 
       <section className="mx-auto max-w-screen-md p-4">
-        <div className="mb-4 border border-black/20 bg-[#f6f6f2] p-4">
+        <div className="mb-4 border border-black/20 bg-canvas p-4">
           <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-black/55">Add Shared Note</label>
           <div className="flex gap-2">
             <input
@@ -136,7 +137,7 @@ export default function NotesPage() {
             Loading shared notes...
           </div>
         ) : notes.length === 0 ? (
-          <div className="border border-dashed border-black/30 bg-[#efefe9] p-8 text-center font-bold text-black/60">
+          <div className="border border-dashed border-black/30 bg-muted p-8 text-center font-bold text-black/60">
             No notes yet. Add one for everyone.
           </div>
         ) : (
@@ -148,19 +149,19 @@ export default function NotesPage() {
               >
                 <button
                   onClick={() => void toggleNote(note.id)}
-                  className={`flex h-8 w-8 items-center justify-center border text-sm font-black transition-colors active:bg-black active:text-white ${note.checked ? 'border-black bg-black text-white' : 'border-black/25 bg-[#f6f6f2] text-transparent'}`}
+                  className={`flex h-8 w-8 items-center justify-center border text-sm font-black transition-colors active:bg-black active:text-white ${note.checked ? 'border-black bg-black text-white' : 'border-black/25 bg-canvas text-transparent'}`}
                 >
-                  ✓
+                  {note.checked && <ThemeIcon name="check" />}
                 </button>
                 <p className={`flex-1 font-bold ${note.checked ? 'text-black/40 line-through' : 'text-black'}`}>
                   {note.text}
                 </p>
                 <button
                   onClick={() => void deleteNote(note.id)}
-                  className="h-9 w-9 border border-black/20 bg-[#ecece7] text-black font-black transition-colors active:bg-black active:text-white"
+                  className="h-9 w-9 border border-black/20 bg-muted text-black font-black transition-colors active:bg-black active:text-white"
                   aria-label="Delete note"
                 >
-                  ✕
+                  <ThemeIcon name="close" />
                 </button>
               </div>
             ))}

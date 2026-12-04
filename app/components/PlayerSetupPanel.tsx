@@ -2,6 +2,8 @@
 'use client';
 
 import React from 'react';
+import PlayerIcon from './PlayerIcon';
+import ThemeIcon from './ThemeIcon';
 
 export type SetupPlayer = {
   id: string;
@@ -63,11 +65,11 @@ export default function PlayerSetupPanel({
                 {player.isCloudUser && player.photoURL && !player.useCustomEmoji ? (
                   <img src={player.photoURL} alt={player.name} referrerPolicy="no-referrer" className="w-full h-full object-cover rounded-full" />
                 ) : (
-                  <span>{player.emoji || '☞'}</span>
+                  <PlayerIcon player={player} />
                 )}
               </span>
               {formatName(player)}
-              {player.isCloudUser && <span className="text-black/50 text-xs">◈</span>}
+              {player.isCloudUser && <span className="text-black/50 text-xs"><ThemeIcon name="cloud" /></span>}
             </button>
           ))
         )}
@@ -89,14 +91,14 @@ export default function PlayerSetupPanel({
 
       <div className="space-y-3">
         {activePlayers.length === 0 ? (
-          <div className="rounded-none border border-black/20 bg-[#fbfbf8] p-6 text-center text-black/55 font-medium">
+          <div className="rounded-none border border-black/20 bg-panel p-6 text-center text-black/55 font-medium">
             {emptyMessage}
           </div>
         ) : (
           activePlayers.map((player, index) => (
             <div
               key={player.id}
-              className="flex items-center gap-3 rounded-none border border-black/20 bg-[#fbfbf8] p-4"
+              className="flex items-center gap-3 rounded-none border border-black/20 bg-panel p-4"
             >
               <button
                 onClick={() => onEmojiClick(player.id)}
@@ -105,13 +107,13 @@ export default function PlayerSetupPanel({
                 {player.isCloudUser && player.photoURL && !player.useCustomEmoji ? (
                   <img src={player.photoURL} alt={player.name} referrerPolicy="no-referrer" className="h-full w-full object-cover rounded-none" />
                 ) : (
-                  <span>{player.emoji || '☞'}</span>
+                  <PlayerIcon player={player} />
                 )}
               </button>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-base font-black text-black">
                   {formatName(player)}
-                  {player.isCloudUser && <span className="ml-2 text-sm text-black/50">◈</span>}
+                  {player.isCloudUser && <span className="ml-2 text-sm text-black/50"><ThemeIcon name="cloud" /></span>}
                 </div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-black/50">
                   Player {index + 1}
@@ -123,20 +125,20 @@ export default function PlayerSetupPanel({
                   disabled={index === 0}
                   className="h-10 w-10 rounded-none border border-black/20 bg-white font-black text-black/70 disabled:opacity-30"
                 >
-                  ↑
+                  <ThemeIcon name="up" />
                 </button>
                 <button
                   onClick={() => onMove(index, 'DOWN')}
                   disabled={index === activePlayers.length - 1}
                   className="h-10 w-10 rounded-none border border-black/20 bg-white font-black text-black/70 disabled:opacity-30"
                 >
-                  ↓
+                  <ThemeIcon name="down" />
                 </button>
                 <button
                   onClick={() => onRemove(player.id)}
                   className="h-10 w-10 rounded-none border border-black/20 bg-white font-black text-black"
                 >
-                  ✕
+                  <ThemeIcon name="close" />
                 </button>
               </div>
             </div>

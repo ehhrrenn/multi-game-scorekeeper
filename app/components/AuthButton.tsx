@@ -7,6 +7,7 @@ import { GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, type 
 import { formatFirstName, upsertCloudPlayer } from '../../lib/cloudPlayers';
 import { useAuth } from '../../hooks/useAuth';
 import { doc, getDoc } from 'firebase/firestore';
+import PlayerIcon from './PlayerIcon';
 
 export default function AuthButton() {
   const { user, profile, loading } = useAuth();
@@ -19,7 +20,7 @@ export default function AuthButton() {
         type="button"
         disabled
         title={firebaseConfigError || 'Firebase is not configured'}
-        className="bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 font-bold py-2.5 px-5 rounded-full cursor-not-allowed"
+        className="bg-muted border border-black/20 text-black/60 font-bold py-2.5 px-5 rounded-full cursor-not-allowed"
       >
         Sign-in unavailable
       </button>
@@ -69,7 +70,7 @@ export default function AuthButton() {
   };
 
   if (loading) {
-    return <div className="h-10 w-24 bg-slate-200 dark:bg-slate-800 animate-pulse rounded-full"></div>;
+    return <div className="h-10 w-24 bg-muted animate-pulse rounded-full"></div>;
   }
 
   if (user) {
@@ -79,10 +80,10 @@ export default function AuthButton() {
     const displayPhotoURL = profile?.photoURL || user.photoURL || '';
 
     return (
-      <div className="flex items-center gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 py-1.5 pl-1.5 pr-4 rounded-full shadow-sm">
-        <div className="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-base">
+      <div className="flex items-center gap-3 bg-white border border-black/20 py-1.5 pl-1.5 pr-4 rounded-full shadow-sm">
+        <div className="w-8 h-8 rounded-full border border-black/20 overflow-hidden bg-muted flex items-center justify-center text-base">
           {useCustomEmoji || !displayPhotoURL ? (
-            <span>{displayEmoji}</span>
+            <PlayerIcon player={{ id: user.uid, name: displayName, emoji: displayEmoji }} />
           ) : (
             <Image
               src={displayPhotoURL}
@@ -96,12 +97,12 @@ export default function AuthButton() {
           )}
         </div>
         <div className="flex flex-col">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none">Player 1</span>
-          <span className="text-sm font-bold text-slate-800 dark:text-slate-100 leading-none mt-1 truncate max-w-[100px]">{formatFirstName(displayName)}</span>
+          <span className="text-[10px] font-bold text-black/45 uppercase tracking-widest leading-none">Player 1</span>
+          <span className="text-sm font-bold text-black leading-none mt-1 truncate max-w-[100px]">{formatFirstName(displayName)}</span>
         </div>
         <button 
           onClick={() => signOut(safeAuth)} 
-          className="ml-2 w-8 h-8 flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+          className="ml-2 w-8 h-8 flex items-center justify-center bg-muted text-black/60 rounded-full hover:bg-black/5 transition-colors"
           title="Sign Out"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
@@ -113,7 +114,7 @@ export default function AuthButton() {
   return (
     <button 
       onClick={handleLogin} 
-      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm text-slate-700 dark:text-slate-200 font-bold py-2.5 px-5 rounded-full flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-95 transition-all"
+      className="bg-white border border-black/20 shadow-sm text-black font-bold py-2.5 px-5 rounded-full flex items-center gap-3 hover:bg-black/5 active:scale-95 transition-all"
     >
       <svg className="w-5 h-5" viewBox="0 0 24 24">
         <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>

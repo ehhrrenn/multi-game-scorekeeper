@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import ThemeIcon from '../components/ThemeIcon';
 
 // Mocking your global avatar/color list
 const AVATARS = [
@@ -180,7 +181,7 @@ export default function ChoosyPage() {
           onMouseDown={(e) => e.stopPropagation()}
         >
           <h1 className="text-2xl font-black text-[#f4f1e8] text-center mb-4 flex items-center justify-center gap-2 [font-family:Georgia,'Times_New_Roman',serif] tracking-tight">
-            <span>☞</span> Choosy
+            <ThemeIcon name="choosy" /> Choosy
           </h1>
 
           <div className="flex border border-[#f4f1e8]/20 mb-4">

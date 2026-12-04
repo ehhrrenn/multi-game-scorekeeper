@@ -53,7 +53,7 @@ export default function ScoreEntrySheet({
         className="fixed inset-0 z-[90] bg-black/45"
         onClick={handleClose}
       />
-      <div className="fixed bottom-0 left-0 right-0 z-[100] mx-auto max-w-screen-md border-x border-t border-black/30 bg-[#f7f7f2] p-4 pb-24 text-black shadow-[0_-10px_30px_rgba(0,0,0,0.22)] animate-in slide-in-from-bottom-full">
+      <div className="fixed bottom-0 left-0 right-0 z-[100] mx-auto max-w-screen-md border-x border-t border-black/30 bg-panel p-4 pb-24 text-black shadow-[0_-10px_30px_rgba(0,0,0,0.22)] animate-in slide-in-from-bottom-full">
         <div className="mb-4">
           <p className="mb-2 text-center text-[11px] font-bold uppercase tracking-[0.2em] text-black/65">
             {title}
@@ -82,7 +82,7 @@ export default function ScoreEntrySheet({
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => setConfirmingClear(false)}
-                  className="border border-black/20 bg-[#ecece7] py-2.5 text-sm font-black uppercase tracking-[0.08em] text-black transition-colors active:bg-black active:text-white"
+                  className="border border-black/20 bg-muted py-2.5 text-sm font-black uppercase tracking-[0.08em] text-black transition-colors active:bg-black active:text-white"
                 >
                   Cancel
                 </button>
@@ -110,7 +110,7 @@ export default function ScoreEntrySheet({
         <button
           onClick={onSubmit}
           disabled={submitDisabled}
-          className="mt-3 w-full border border-black/30 bg-black px-4 py-3.5 text-lg font-black uppercase tracking-[0.08em] text-white transition-colors active:bg-white active:text-black disabled:border-black/15 disabled:bg-[#d9d9d3] disabled:text-black/40"
+          className="mt-3 w-full border border-black/30 bg-black px-4 py-3.5 text-lg font-black uppercase tracking-[0.08em] text-white transition-colors active:bg-white active:text-black disabled:border-black/15 disabled:bg-disabled disabled:text-black/40"
         >
           {submitLabel}
         </button>

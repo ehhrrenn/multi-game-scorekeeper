@@ -54,7 +54,7 @@ export default function ScoreGraph({ series, roundCount }: Props) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="mb-3 flex shrink-0 flex-wrap justify-center gap-3 rounded-none border border-black/20 bg-[#fbfbf8] p-3">
+      <div className="mb-3 flex shrink-0 flex-wrap justify-center gap-3 rounded-none border border-black/20 bg-panel p-3">
         {series.map((d) => (
           <div key={d.id} className="flex items-center gap-2 rounded-none border border-black/20 bg-white px-2 py-1 text-sm font-bold">
             <svg width="28" height="12" viewBox="0 0 28 12" aria-hidden="true">
@@ -63,7 +63,7 @@ export default function ScoreGraph({ series, roundCount }: Props) {
                 y1="6"
                 x2="27"
                 y2="6"
-                stroke={d.color}
+                style={{ stroke: d.color }}
                 strokeWidth={d.strokeWidth}
                 strokeDasharray={d.strokeDasharray || undefined}
                 strokeLinecap="butt"
@@ -110,20 +110,20 @@ export default function ScoreGraph({ series, roundCount }: Props) {
             return (
               <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="block overflow-visible" role="img" aria-label="Running score by round">
                 {roundNumbers.map((roundNumber) => (
-                  <line key={`x-grid-${roundNumber}`} x1={x(roundNumber)} y1={PAD_TOP} x2={x(roundNumber)} y2={bottomY} stroke="#d1d1cb" strokeWidth="1" />
+                  <line key={`x-grid-${roundNumber}`} x1={x(roundNumber)} y1={PAD_TOP} x2={x(roundNumber)} y2={bottomY} style={{ stroke: 'var(--graph-grid)' }} strokeWidth="1" />
                 ))}
 
                 {min < 0 && (
-                  <line x1={PAD_LEFT} y1={y(0)} x2={PAD_LEFT + plotW} y2={y(0)} stroke="#7a7a7a" strokeDasharray="4" />
+                  <line x1={PAD_LEFT} y1={y(0)} x2={PAD_LEFT + plotW} y2={y(0)} style={{ stroke: 'var(--graph-axis)' }} strokeDasharray="4" />
                 )}
 
-                <line x1={PAD_LEFT} y1={bottomY} x2={PAD_LEFT + plotW} y2={bottomY} stroke="#6f6f69" strokeWidth="1.2" />
+                <line x1={PAD_LEFT} y1={bottomY} x2={PAD_LEFT + plotW} y2={bottomY} style={{ stroke: 'var(--graph-axis)' }} strokeWidth="1.2" />
 
                 {roundNumbers
                   // Count back from the last round so the latest round always has a label.
                   .filter((roundNumber) => (rounds - roundNumber) % roundLabelStep === 0)
                   .map((roundNumber) => (
-                    <text key={`x-label-${roundNumber}`} x={x(roundNumber)} y={bottomY + 17} textAnchor="middle" fill="#4a4a44" fontSize="11" fontWeight="700">
+                    <text key={`x-label-${roundNumber}`} x={x(roundNumber)} y={bottomY + 17} textAnchor="middle" style={{ fill: 'var(--graph-label)' }} fontSize="11" fontWeight="700">
                       R{roundNumber}
                     </text>
                   ))}
@@ -133,7 +133,7 @@ export default function ScoreGraph({ series, roundCount }: Props) {
                     key={`line-${d.id}`}
                     points={d.points.map((score, idx) => `${x(idx)},${y(score)}`).join(' ')}
                     fill="none"
-                    stroke={d.color}
+                    style={{ stroke: d.color }}
                     strokeWidth={d.strokeWidth}
                     strokeDasharray={d.strokeDasharray || undefined}
                     strokeLinecap="butt"
@@ -142,7 +142,7 @@ export default function ScoreGraph({ series, roundCount }: Props) {
                 ))}
 
                 {labels.map((d) => (
-                  <text key={`label-${d.id}`} x={PAD_LEFT + plotW + 8} y={d.labelY + 5} fill={d.color} fontSize="14" fontWeight="bold">
+                  <text key={`label-${d.id}`} x={PAD_LEFT + plotW + 8} y={d.labelY + 5} style={{ fill: d.color }} fontSize="14" fontWeight="bold">
                     {d.name} {d.finalScore}
                   </text>
                 ))}

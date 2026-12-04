@@ -6,6 +6,10 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { formatFirstName } from '../../lib/cloudPlayers';
 import { buildYahtzeeGraphSeries, type YahtzeeScoreEntry } from '../../lib/gameHistory';
+import PlayerIcon from './PlayerIcon';
+import { useTheme } from '../../hooks/useTheme';
+import { getPlayerIconPrefix } from '../../lib/playerIcons';
+import ThemeIcon from './ThemeIcon';
 
 // --- Types ---
 type PlayerSnapshot = {
@@ -53,6 +57,7 @@ type GameCardProps = {
 };
 
 export default function GameCard({ game, winnerIds, isComplete, canFinish, isExpanded, onToggle, onDelete, onFinish }: GameCardProps) {
+  const { theme } = useTheme();
   const router = useRouter();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [activeTab, setActiveTab] = useState<'STANDINGS' | 'GRID' | 'GRAPH'>('STANDINGS');
@@ -142,7 +147,7 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
   const handleShare = (e: React.MouseEvent) => {
     e.stopPropagation();
     const shareText = `🏆 ${game.gameName} Results:\n` + 
-      standings.map((s, i) => `${i + 1}. ${s.emoji} ${displayPlayerName(s)}: ${s.score}`).join('\n');
+      standings.map((s, i) => `${i + 1}. ${getPlayerIconPrefix(s, theme)}${displayPlayerName(s)}: ${s.score}`).join('\n');
 
     if (navigator.share) {
       navigator.share({ title: `${game.gameName} Results`, text: shareText })
@@ -170,7 +175,7 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
   };
 
   const winners = standings.filter((standing) => winnerIds.includes(standing.id));
-  const winnerNames = winners.map(w => `${w.emoji} ${displayPlayerName(w)}`).join(', ');
+  const winnerNames = winners.map(w => `${getPlayerIconPrefix(w, theme)}${displayPlayerName(w)}`).join(', ');
 
   const formattedDate = (() => {
     const parsed = new Date(game.date);
@@ -187,7 +192,7 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
   })();
 
   return (
-    <div className="bg-[#fbfbf8] border border-black/20 rounded-none overflow-hidden transition-all duration-300">
+    <div className="bg-panel border border-black/20 rounded-none overflow-hidden transition-all duration-300">
       
       <div onClick={onToggle} className="p-4 cursor-pointer hover:bg-black/5 transition-colors flex flex-col gap-3 relative group">
         <div className="absolute top-4 right-4 text-black/35 group-hover:text-black/55 transition-colors">
@@ -200,7 +205,7 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
 
         <div className="flex justify-between items-start pr-8">
           <div>
-            <h3 className="font-black text-[#111] text-lg [font-family:Georgia,'Times_New_Roman',serif]">{game.gameName}</h3>
+            <h3 className="font-black text-black text-lg font-display">{game.gameName}</h3>
             <p className="text-xs font-bold text-black/55 uppercase tracking-[0.12em]">{formattedDate}</p>
           </div>
           {isComplete ? (
@@ -224,7 +229,7 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
               <span className="text-sm w-5 h-5 flex items-center justify-center overflow-hidden">{p.isCloudUser && p.photoURL && !p.useCustomEmoji ? (
   <Image src={p.photoURL} alt={p.name} width={20} height={20} unoptimized className="w-full h-full object-cover rounded-none" />
 ) : (
-  <span>{p.emoji || '✤'}</span>
+  <PlayerIcon player={p} />
 )}</span>
               <span className="max-w-[70px] truncate">{displayPlayerName(p)}</span>
               <span className="opacity-40 ml-0.5">|</span>
@@ -240,15 +245,15 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
           <div className="flex gap-2 mb-5">
             {/* CHANGED RESUME TO EDIT */}
             <button onClick={handleResume} className="flex-1 bg-white text-black font-bold py-2 rounded-none text-sm border border-black/20 transition-all active:translate-y-px uppercase tracking-[0.08em]">
-              ✎ Edit Game
+              <ThemeIcon name="edit" /> Edit Game
             </button>
             {canFinish && (
               <button onClick={onFinish} className="bg-white text-black font-bold px-4 rounded-none text-sm border border-black/20 transition-all active:translate-y-px uppercase tracking-[0.08em]">
-                ✓ Finish & Close
+                <ThemeIcon name="check" /> Finish & Close
               </button>
             )}
             <button onClick={handleShare} className="bg-white text-black font-bold px-4 rounded-none text-sm border border-black/20 transition-all active:translate-y-px uppercase tracking-[0.08em]">
-              ↗ Share
+              <ThemeIcon name="share" /> Share
             </button>
 
             {showDeleteConfirm ? (
@@ -258,15 +263,15 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
               </div>
             ) : (
               <button onClick={handleDeleteClick} className="bg-white text-black font-bold px-4 rounded-none text-sm transition-all active:translate-y-px border border-black/20 uppercase tracking-[0.08em]">
-                ✕
+                <ThemeIcon name="trash" />
               </button>
             )}
           </div>
 
           <div className="flex bg-white p-1 rounded-none mb-4 border border-black/20">
-            <button onClick={() => setActiveTab('STANDINGS')} className={`flex-1 py-1.5 rounded-none text-xs font-bold uppercase tracking-[0.08em] transition-all ${activeTab === 'STANDINGS' ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}>✪ Standings</button>
-            <button onClick={() => setActiveTab('GRID')} disabled={!game.savedRounds || game.savedRounds.length === 0} className={`flex-1 py-1.5 rounded-none text-xs font-bold uppercase tracking-[0.08em] transition-all ${activeTab === 'GRID' ? 'bg-black text-white' : 'text-black/60 disabled:opacity-30 hover:bg-black/5'}`}>✚ Grid</button>
-            <button onClick={() => setActiveTab('GRAPH')} disabled={!canShowRoundGraph && !canShowYahtzeeGraph} className={`flex-1 py-1.5 rounded-none text-xs font-bold uppercase tracking-[0.08em] transition-all ${activeTab === 'GRAPH' ? 'bg-black text-white' : 'text-black/60 disabled:opacity-30 hover:bg-black/5'}`}>✧ Graph</button>
+            <button onClick={() => setActiveTab('STANDINGS')} className={`flex-1 py-1.5 rounded-none text-xs font-bold uppercase tracking-[0.08em] transition-all ${activeTab === 'STANDINGS' ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}><ThemeIcon name="standings" /> Standings</button>
+            <button onClick={() => setActiveTab('GRID')} disabled={!game.savedRounds || game.savedRounds.length === 0} className={`flex-1 py-1.5 rounded-none text-xs font-bold uppercase tracking-[0.08em] transition-all ${activeTab === 'GRID' ? 'bg-black text-white' : 'text-black/60 disabled:opacity-30 hover:bg-black/5'}`}><ThemeIcon name="grid" /> Grid</button>
+            <button onClick={() => setActiveTab('GRAPH')} disabled={!canShowRoundGraph && !canShowYahtzeeGraph} className={`flex-1 py-1.5 rounded-none text-xs font-bold uppercase tracking-[0.08em] transition-all ${activeTab === 'GRAPH' ? 'bg-black text-white' : 'text-black/60 disabled:opacity-30 hover:bg-black/5'}`}><ThemeIcon name="graph" /> Graph</button>
           </div>
 
           {activeTab === 'STANDINGS' && (
@@ -278,7 +283,7 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
                     <span className="text-xl w-7 h-7 flex items-center justify-center overflow-hidden">{p.isCloudUser && p.photoURL && !p.useCustomEmoji ? (
   <Image src={p.photoURL} alt={p.name} width={28} height={28} unoptimized className="w-full h-full object-cover rounded-none" />
 ) : (
-  <span>{p.emoji || '☞'}</span>
+  <PlayerIcon player={p} />
 )}</span>
                     <span className="font-bold text-black">{displayPlayerName(p)}</span>
                   </div>
@@ -292,7 +297,7 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
               <div className="rounded-none border border-black/20 bg-white animate-in fade-in overflow-hidden">
                 <div className="overflow-x-auto">
               <table className="w-full text-center text-sm border-collapse">
-                  <thead className="bg-[#f6f6f2] sticky top-0 z-10">
+                  <thead className="bg-canvas sticky top-0 z-10">
                   <tr>
                     <th className="p-2 w-12 text-black/55 border-b border-black/20 font-normal">Rnd</th>
                     {standings.map(p => (
@@ -300,7 +305,7 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
                         <div className="text-lg w-7 h-7 flex items-center justify-center overflow-hidden mx-auto">{p.isCloudUser && p.photoURL && !p.useCustomEmoji ? (
   <Image src={p.photoURL} alt={p.name} width={28} height={28} unoptimized className="w-full h-full object-cover rounded-none" />
 ) : (
-  <span>{p.emoji || '☞'}</span>
+  <PlayerIcon player={p} />
 )}</div>
                         <div className="text-[10px] font-bold uppercase text-black/55 truncate max-w-[60px] mx-auto">{displayPlayerName(p)}</div>
                       </th>
@@ -310,7 +315,7 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
                 <tbody>
                   {game.savedRounds.map((round) => (
                     <tr key={round.roundId} className="border-b last:border-0 border-black/10 hover:bg-black/5">
-                      <td className="p-2 font-bold text-black/55 border-r border-black/10 bg-[#f6f6f2]">{round.roundId}</td>
+                      <td className="p-2 font-bold text-black/55 border-r border-black/10 bg-canvas">{round.roundId}</td>
                       {standings.map(p => (
                         <td key={p.id} className="p-2 text-black font-medium border-l border-black/5">
                           {round.scores[p.id] !== undefined ? round.scores[p.id] : '-'}
@@ -319,7 +324,7 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
                     </tr>
                   ))}
                 </tbody>
-                <tfoot className="bg-[#f6f6f2] border-t border-black/20">
+                <tfoot className="bg-canvas border-t border-black/20">
                   <tr>
                     <td className="p-2 font-black text-black/55 uppercase text-[10px] border-r border-black/20">Tot</td>
                     {standings.map(p => (
@@ -338,7 +343,7 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
             <div className="bg-white border border-black/20 p-4 rounded-none overflow-hidden animate-in fade-in">
               <svg viewBox="-40 -10 500 220" className="w-full h-auto overflow-visible">
                 {(() => {
-                  const colors = ['#3b82f6', '#ec4899', '#22c55e', '#f97316', '#a855f7', '#8b5cf6', '#ef4444', '#06b6d4'];
+                  const colors = Array.from({ length: 8 }, (_, i) => `var(--series-${i + 1})`);
 
                   if (game.yahtzeeScores) {
                     const pointsData = buildYahtzeeGraphSeries({
@@ -368,13 +373,13 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
 
                     return (
                       <>
-                        {min < 0 && <line x1="0" y1={200 - ((0 - min) / range) * 200} x2="400" y2={200 - ((0 - min) / range) * 200} stroke="#cbd5e1" strokeDasharray="4" className="dark:stroke-slate-700" />}
+                        {min < 0 && <line x1="0" y1={200 - ((0 - min) / range) * 200} x2="400" y2={200 - ((0 - min) / range) * 200} style={{ stroke: 'var(--graph-grid)' }} strokeDasharray="4" className="" />}
                         {pointsData.map((d, i) => (
-                          <polyline key={`line-${i}`} points={d.points.map((val, idx) => `${idx * xStep},${200 - ((val - min) / range) * 200}`).join(' ')} fill="none" stroke={colors[i % colors.length]} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                          <polyline key={`line-${i}`} points={d.points.map((val, idx) => `${idx * xStep},${200 - ((val - min) / range) * 200}`).join(' ')} fill="none" style={{ stroke: colors[i % colors.length] }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
                         ))}
                         {labelData.map((d, i) => (
-                          <text key={`label-${i}`} x="408" y={d.targetY + 5} fontSize="12" fill={colors[i % colors.length]} className="font-bold">
-                            {d.finalScore} {d.emoji} {(d.isCloudUser ? formatFirstName(d.name) : d.name).substring(0,6)}
+                          <text key={`label-${i}`} x="408" y={d.targetY + 5} fontSize="12" style={{ fill: colors[i % colors.length] }} className="font-bold">
+                            {d.finalScore} {getPlayerIconPrefix(d, theme)}{(d.isCloudUser ? formatFirstName(d.name) : d.name).substring(0,6)}
                           </text>
                         ))}
                       </>
@@ -389,7 +394,7 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
                       else runningTotal += (r.scores[p.id] || 0);
                       points.push(runningTotal);
                     });
-                    return { emoji: p.emoji, name: p.name, isCloudUser: p.isCloudUser, finalScore: runningTotal, points };
+                    return { id: p.id, emoji: p.emoji, name: p.name, isCloudUser: p.isCloudUser, finalScore: runningTotal, points };
                   });
                   
                   const allScores = pointsData.flatMap(d => d.points);
@@ -411,14 +416,14 @@ export default function GameCard({ game, winnerIds, isComplete, canFinish, isExp
 
                   return (
                     <>
-                      {min < 0 && <line x1="0" y1={200 - ((0 - min) / range) * 200} x2="400" y2={200 - ((0 - min) / range) * 200} stroke="#cbd5e1" strokeDasharray="4" className="dark:stroke-slate-700" />}
+                      {min < 0 && <line x1="0" y1={200 - ((0 - min) / range) * 200} x2="400" y2={200 - ((0 - min) / range) * 200} style={{ stroke: 'var(--graph-grid)' }} strokeDasharray="4" className="" />}
                       {pointsData.map((d, i) => (
-                        <polyline key={`line-${i}`} points={d.points.map((val, idx) => `${idx * xStep},${200 - ((val - min) / range) * 200}`).join(' ')} fill="none" stroke={colors[i % colors.length]} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                        <polyline key={`line-${i}`} points={d.points.map((val, idx) => `${idx * xStep},${200 - ((val - min) / range) * 200}`).join(' ')} fill="none" style={{ stroke: colors[i % colors.length] }} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
                       ))}
                       {/* ADDED PLAYER NAMES TO GRAPH LABELS */}
                       {labelData.map((d, i) => (
-                        <text key={`label-${i}`} x="408" y={d.targetY + 5} fontSize="12" fill={colors[i % colors.length]} className="font-bold">
-                          {d.finalScore} {d.emoji} {(d.isCloudUser ? formatFirstName(d.name) : d.name).substring(0,6)}
+                        <text key={`label-${i}`} x="408" y={d.targetY + 5} fontSize="12" style={{ fill: colors[i % colors.length] }} className="font-bold">
+                          {d.finalScore} {getPlayerIconPrefix(d, theme)}{(d.isCloudUser ? formatFirstName(d.name) : d.name).substring(0,6)}
                         </text>
                       ))}
                     </>

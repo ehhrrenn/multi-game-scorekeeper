@@ -2,6 +2,7 @@
 'use client';
 
 import React from 'react';
+import ThemeIcon from './ThemeIcon';
 
 type PipPosition = 'tl' | 'tc' | 'tr' | 'ml' | 'mc' | 'mr' | 'bl' | 'bc' | 'br';
 
@@ -40,13 +41,13 @@ export default function Die({ value, held, locked = false, animating = false, on
 
   const bgClass = held
     ? locked
-      ? 'bg-amber-200 dark:bg-amber-700 border-amber-400 dark:border-amber-500'
-      : 'bg-amber-300 dark:bg-amber-600 border-amber-500 dark:border-amber-400'
-    : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-500';
+      ? 'bg-accent/40 border-accent'
+      : 'bg-accent/70 border-accent'
+    : 'bg-white border-black/20';
 
   const pipClass = held
-    ? 'bg-amber-800 dark:bg-amber-200'
-    : 'bg-slate-800 dark:bg-slate-100';
+    ? 'bg-black'
+    : 'bg-black';
 
   const sizeClass = 'w-14 h-14';
   const pipSize = 'w-2.5 h-2.5';
@@ -57,7 +58,7 @@ export default function Die({ value, held, locked = false, animating = false, on
       disabled={disabled && !onClick}
       aria-label={`Die showing ${value}${held ? ', held' : ''}`}
       className={[
-        'relative rounded-xl border-2 shadow-md transition-all select-none',
+        'ui-die relative rounded-lg border-2 shadow-md transition-all select-none',
         sizeClass,
         bgClass,
         animating ? 'animate-die-roll' : '',
@@ -73,8 +74,8 @@ export default function Die({ value, held, locked = false, animating = false, on
         />
       ))}
       {held && !locked && (
-        <span className="absolute -top-2 -right-2 bg-amber-500 text-white text-[9px] font-black rounded-full w-4 h-4 flex items-center justify-center shadow">
-          ✓
+        <span className="absolute -top-2 -right-2 bg-accent text-white text-[9px] font-black rounded-full w-4 h-4 flex items-center justify-center shadow">
+          <ThemeIcon name="check" />
         </span>
       )}
     </button>
