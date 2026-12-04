@@ -215,7 +215,7 @@ export default function FarkleDiceRoller() {
             <button
               onClick={handleRollAgain}
               disabled={!canRollAgain}
-              className="w-full border border-black/30 bg-black py-3 text-base font-black text-white transition active:scale-95 disabled:border-black/15 disabled:bg-[#d9d9d3] disabled:text-black/35"
+              className="w-full border border-black/30 bg-black py-3 text-base font-black text-white transition active:scale-95 disabled:border-black/15 disabled:bg-disabled disabled:text-black/35"
             >
               ⚂ Roll Again ({6 - heldDice.length} dice)
             </button>

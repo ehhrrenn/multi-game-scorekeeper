@@ -168,7 +168,7 @@ export default function YahtzeeDiceRoller({ usedCategoryIds = [] }: Props) {
       {/* Category suggestions */}
       {categoryScores && rollCount > 0 && (
         <div className="border border-black/20 overflow-hidden">
-          <div className="bg-[#f6f6f2] px-3 py-2">
+          <div className="bg-canvas px-3 py-2">
             <p className="text-[10px] font-black uppercase tracking-widest text-black/55">
               Category Scores
             </p>
@@ -207,7 +207,7 @@ function SuggestionSection({
 }) {
   return (
     <div>
-      <div className="px-3 py-1 bg-[#f6f6f2]">
+      <div className="px-3 py-1 bg-canvas">
         <p className="text-[9px] font-black uppercase tracking-widest text-black/50">
           {title}
         </p>

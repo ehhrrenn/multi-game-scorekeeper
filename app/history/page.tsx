@@ -275,18 +275,18 @@ export default function HistoryPage() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-screen bg-[#f6f6f2] text-[#111]">
+      <div className="flex justify-center items-center h-screen bg-canvas text-black">
         <div className="h-12 w-12 border-2 border-black border-t-transparent animate-spin"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f6f2] text-[#111] pb-32 transition-colors newsprint-page">
+    <div className="min-h-screen bg-canvas text-black pb-32 transition-colors newsprint-page">
 
-      <div className="sticky top-0 z-40 bg-[#fbfbf8]/95 backdrop-blur-md border-b border-black/20">
+      <div className="sticky top-0 z-40 bg-panel/95 backdrop-blur-md border-b border-black/20">
         <div className="max-w-screen-md mx-auto px-4 h-16 flex items-center justify-between">
-          <h1 className="text-2xl font-black tracking-tight [font-family:Georgia,'Times_New_Roman',serif]">History Vault</h1>
+          <h1 className="text-2xl font-black tracking-tight font-display">History Vault</h1>
           <span className="bg-white text-black px-3 py-1 rounded-none text-xs font-bold border border-black/20 uppercase tracking-[0.18em]">
             {allHistory.length} Total Games
           </span>
@@ -326,7 +326,7 @@ export default function HistoryPage() {
         )}
 
         {/* 3-COLUMN HERO STAT PILLARS */}
-        <div className="bg-[#fbfbf8] border border-black/20 rounded-none p-5 mb-8 grid grid-cols-3 gap-3 text-center">
+        <div className="bg-panel border border-black/20 rounded-none p-5 mb-8 grid grid-cols-3 gap-3 text-center">
 
           <div>
             <div className="text-2xl mb-1">✶</div>
@@ -394,7 +394,7 @@ export default function HistoryPage() {
               </div>
             </div>
 
-            <div className="bg-[#fbfbf8] p-4 border border-black/20 rounded-none overflow-hidden">
+            <div className="bg-panel p-4 border border-black/20 rounded-none overflow-hidden">
 
               {/* TIME RANGE TOGGLE */}
               <div className="flex border border-black/20 mb-4 overflow-x-auto scrollbar-hide">
@@ -429,14 +429,14 @@ export default function HistoryPage() {
                     }
                   }
 
-                  const colors = ['#3b82f6', '#ec4899', '#22c55e', '#f97316', '#a855f7'];
+                  const colors = Array.from({ length: 8 }, (_, i) => `var(--series-${i + 1})`);
 
                   return (
                     <>
                       {[0, 0.25, 0.5, 0.75, 1].map((pct, i) => (
                         <g key={`grid-${i}`}>
-                          <line x1="0" y1={200 - (pct * 200)} x2="400" y2={200 - (pct * 200)} stroke="rgba(0,0,0,0.12)" strokeDasharray="4" />
-                          <text x="-8" y={200 - (pct * 200) + 4} fill="rgba(0,0,0,0.45)" fontSize="10" textAnchor="end" className="font-bold">
+                          <line x1="0" y1={200 - (pct * 200)} x2="400" y2={200 - (pct * 200)} style={{ stroke: 'color-mix(in oklab, var(--ink) 12%, transparent)' }} strokeDasharray="4" />
+                          <text x="-8" y={200 - (pct * 200) + 4} style={{ fill: 'color-mix(in oklab, var(--ink) 45%, transparent)' }} fontSize="10" textAnchor="end" className="font-bold">
                             {Math.round(max * pct)}{graphMode === 'PERCENTAGE' ? '%' : ''}
                           </text>
                         </g>
@@ -446,12 +446,12 @@ export default function HistoryPage() {
                         <polyline
                           key={`line-${d.id}`}
                           points={d.points.map((val, idx) => `${idx * xStep},${200 - ((val - min) / range) * 200}`).join(' ')}
-                          fill="none" stroke={colors[i % colors.length]} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"
+                          fill="none" style={{ stroke: colors[i % colors.length] }} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"
                         />
                       ))}
 
                       {labelData.map((d, i) => (
-                         <text key={`label-${d.id}`} x="408" y={d.targetY + 5} fontSize="12" className="font-bold" fill={colors[i % colors.length]}>
+                         <text key={`label-${d.id}`} x="408" y={d.targetY + 5} fontSize="12" className="font-bold" style={{ fill: colors[i % colors.length] }}>
                            {d.emoji} {d.name.substring(0,6)}
                          </text>
                       ))}
@@ -468,7 +468,7 @@ export default function HistoryPage() {
         </h2>
 
         {filteredHistory.length === 0 ? (
-          <div className="bg-[#fbfbf8] rounded-none p-8 text-center text-black/55 font-medium border border-black/20 border-dashed">
+          <div className="bg-panel rounded-none p-8 text-center text-black/55 font-medium border border-black/20 border-dashed">
             {allHistory.length === 0 ? 'No games found in the vault.' : 'No games found for this filter combination.'}
           </div>
         ) : (

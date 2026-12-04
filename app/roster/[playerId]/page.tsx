@@ -320,7 +320,7 @@ const handleDelete = async () => {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-screen bg-[#f6f6f2] text-[#111]">
+      <div className="flex justify-center items-center h-screen bg-canvas text-black">
         <div className="h-12 w-12 border-2 border-black border-t-transparent animate-spin"></div>
       </div>
     );
@@ -329,17 +329,17 @@ const handleDelete = async () => {
   if (!player) return null;
 
   return (
-    <main className="min-h-screen bg-[#f6f6f2] text-[#111] pb-32 transition-colors newsprint-page">
+    <main className="min-h-screen bg-canvas text-black pb-32 transition-colors newsprint-page">
       
       {/* Existing Delete Modal */}
       {showDeleteConfirm && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
           <div className="absolute inset-0 bg-black/60 animate-in fade-in" onClick={() => setShowDeleteConfirm(false)} />
-          <div className="relative w-full max-w-sm bg-[#f7f5ee] border border-black/20 rounded-none p-8 animate-in zoom-in-95 duration-200">
+          <div className="relative w-full max-w-sm bg-panel border border-black/20 rounded-none p-8 animate-in zoom-in-95 duration-200">
             <div className="text-4xl text-center mb-4">✕</div>
-            <h3 className="text-2xl font-black mb-2 text-[#111] text-center uppercase tracking-[0.04em] [font-family:Georgia,'Times_New_Roman',serif]">Delete Player?</h3>
+            <h3 className="text-2xl font-black mb-2 text-black text-center uppercase tracking-[0.04em] font-display">Delete Player?</h3>
             <p className="text-black/70 text-center mb-8 leading-relaxed font-semibold">
-              This will permanently remove <span className="font-bold text-slate-700 dark:text-slate-200">{player.isCloudUser ? formatFirstName(player.name) : player.name}</span> from the roster, but their history will remain safe in the vault.
+              This will permanently remove <span className="font-bold text-black">{player.isCloudUser ? formatFirstName(player.name) : player.name}</span> from the roster, but their history will remain safe in the vault.
             </p>
             <div className="flex flex-col gap-3">
               <button onClick={handleDelete} className="w-full bg-black text-white py-4 rounded-none font-black uppercase tracking-[0.08em] border border-black active:translate-y-px transition">
@@ -357,8 +357,8 @@ const handleDelete = async () => {
       {showMergeModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
           <div className="absolute inset-0 bg-black/60 animate-in fade-in" onClick={() => !isMerging && setShowMergeModal(false)} />
-          <div className="relative w-full max-w-sm bg-[#f7f5ee] border border-black/20 rounded-none p-6 animate-in zoom-in-95 duration-200">
-            <h3 className="text-xl font-black mb-2 text-[#111] uppercase tracking-[0.04em] [font-family:Georgia,'Times_New_Roman',serif]">Admin Merge</h3>
+          <div className="relative w-full max-w-sm bg-panel border border-black/20 rounded-none p-6 animate-in zoom-in-95 duration-200">
+            <h3 className="text-xl font-black mb-2 text-black uppercase tracking-[0.04em] font-display">Admin Merge</h3>
             <p className="text-sm text-black/70 mb-6 leading-relaxed font-semibold">
               Move all of <b>{player.isCloudUser ? formatFirstName(player.name) : player.name}&apos;s</b> history into a synced Cloud Account. This cannot be undone.
             </p>
@@ -391,8 +391,8 @@ const handleDelete = async () => {
       )}
 
       {/* Sticky Header */}
-      <div className="fixed top-0 left-0 right-0 h-16 bg-[#fbfbf8]/95 backdrop-blur-md border-b border-black/20 z-40 flex items-center justify-between px-4 max-w-screen-md mx-auto">
-        <h1 className="text-xl font-black text-[#111] [font-family:Georgia,'Times_New_Roman',serif]">Player Profile</h1>
+      <div className="fixed top-0 left-0 right-0 h-16 bg-panel/95 backdrop-blur-md border-b border-black/20 z-40 flex items-center justify-between px-4 max-w-screen-md mx-auto">
+        <h1 className="text-xl font-black text-black font-display">Player Profile</h1>
         <div className="flex gap-2">
           {/* Admin Context Menu */}
           {isAdmin && !player.isCloudUser && (
@@ -432,7 +432,7 @@ const handleDelete = async () => {
         )}
 
         {/* Hero Dossier Card */}
-        <div className="bg-[#f7f5ee] p-6 rounded-none border border-black/20 relative overflow-hidden mb-8">
+        <div className="bg-panel p-6 rounded-none border border-black/20 relative overflow-hidden mb-8">
           {player.isCloudUser && (
             <div className="absolute top-0 right-0 bg-black text-white text-[10px] font-bold px-3 py-1 rounded-none z-10 uppercase tracking-[0.16em]">
               CLOUD SYNCED
@@ -471,11 +471,11 @@ const handleDelete = async () => {
                   type="text" 
                   value={editName} 
                   onChange={e => setEditName(e.target.value)} 
-                  className="bg-white border border-black/20 rounded-none px-3 py-2 font-black text-2xl text-black outline-none focus:border-black w-full [font-family:Georgia,'Times_New_Roman',serif]"
+                  className="bg-white border border-black/20 rounded-none px-3 py-2 font-black text-2xl text-black outline-none focus:border-black w-full font-display"
                   autoFocus
                 />
               ) : (
-                <h1 className="text-3xl font-black text-[#111] truncate [font-family:Georgia,'Times_New_Roman',serif]">{player.isCloudUser ? formatFirstName(player.name) : player.name}</h1>
+                <h1 className="text-3xl font-black text-black truncate font-display">{player.isCloudUser ? formatFirstName(player.name) : player.name}</h1>
               )}
             </div>
           </div>
@@ -501,11 +501,11 @@ const handleDelete = async () => {
 
         {/* Dynamic SVG Score Graph */}
         {stats.graphData.length > 1 && (
-          <div className="bg-[#f7f5ee] p-5 rounded-none border border-black/20 mb-8">
+          <div className="bg-panel p-5 rounded-none border border-black/20 mb-8">
             <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto overflow-visible">
-              <rect x="0" y="0" width={width} height={height} fill="none" stroke="rgba(0,0,0,0.85)" strokeWidth="2" />
-              <line x1={graphPadding} y1={height - graphPadding} x2={width - graphPadding} y2={height - graphPadding} stroke="rgba(0,0,0,0.35)" strokeWidth="1.5" />
-              <line x1={graphPadding} y1={graphPadding} x2={graphPadding} y2={height - graphPadding} stroke="rgba(0,0,0,0.25)" strokeWidth="1.5" />
+              <rect x="0" y="0" width={width} height={height} fill="none" style={{ stroke: 'color-mix(in oklab, var(--ink) 85%, transparent)' }} strokeWidth="2" />
+              <line x1={graphPadding} y1={height - graphPadding} x2={width - graphPadding} y2={height - graphPadding} style={{ stroke: 'color-mix(in oklab, var(--ink) 35%, transparent)' }} strokeWidth="1.5" />
+              <line x1={graphPadding} y1={graphPadding} x2={graphPadding} y2={height - graphPadding} style={{ stroke: 'color-mix(in oklab, var(--ink) 25%, transparent)' }} strokeWidth="1.5" />
               <polyline 
                 points={stats.graphData.map((val, i) => { 
                   const x = graphPadding + (i / Math.max(stats.graphData.length - 1, 1)) * graphWidth; 
@@ -513,7 +513,7 @@ const handleDelete = async () => {
                   return `${x},${y}`; 
                 }).join(' ')} 
                 fill="none" 
-                stroke="#111" 
+                style={{ stroke: 'var(--ink)' }} 
                 strokeWidth="3.5" 
                 strokeLinecap="square" 
                 strokeLinejoin="miter" 
@@ -524,14 +524,14 @@ const handleDelete = async () => {
 
         {/* Match Feed */}
         <div className="flex justify-between items-end mb-3 ml-1">
-           <h2 className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+           <h2 className="text-xs font-black text-black/45 uppercase tracking-widest">
              Game History
            </h2>
         </div>
         
         <div className="grid gap-3 pb-8">
           {filteredGames.length === 0 ? (
-            <div className="text-center p-6 text-black/55 font-medium border border-dashed border-black/20 rounded-none bg-[#fbfbf8]">
+            <div className="text-center p-6 text-black/55 font-medium border border-dashed border-black/20 rounded-none bg-panel">
               No games match this filter.
             </div>
           ) : (
@@ -554,10 +554,10 @@ const handleDelete = async () => {
 
       {/* Emoji Picker Modal */}
             {showEmojiPicker && (
-              <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/80 backdrop-blur-md p-6 animate-in fade-in">
-                <div className="bg-[#fbfbf8] border border-black/20 rounded-none p-6 w-full max-w-sm animate-in zoom-in-95 duration-200">
+              <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/45 backdrop-blur-md p-6 animate-in fade-in">
+                <div className="bg-panel border border-black/20 rounded-none p-6 w-full max-w-sm animate-in zoom-in-95 duration-200">
                   <div className="flex justify-between items-center mb-4">
-                    <h3 className="text-xl font-black text-[#111]">Choose Emoji</h3>
+                    <h3 className="text-xl font-black text-black">Choose Emoji</h3>
                     <button onClick={() => setShowEmojiPicker(false)} className="w-8 h-8 flex items-center justify-center bg-white border border-black/20 rounded-none text-black/70 hover:text-black active:scale-95 transition-all">✕</button>
                   </div>
                   

@@ -750,7 +750,7 @@ const allAvailablePlayers = useMemo(() => {
     : `${gridWinConditionLabel} • ${gridEndLabel} • Round ${Math.max(rounds.length, 1)}`;
 
   const graphLineStyles = useMemo(() => {
-    const shades = ['#111111', '#2e2e2e', '#4a4a4a', '#666666', '#7a7a7a', '#909090', '#3a3a3a', '#555555'];
+    const shades = Array.from({ length: 8 }, (_, i) => `var(--series-${i + 1})`);
     const widths = [4, 3.5, 3.5, 3, 3, 2.5, 2.5, 2];
     const dashes = ['', '10 6', '4 4', '14 6 2 6', '2 4', '12 4', '8 3 2 3', '1 4'];
 
@@ -762,11 +762,11 @@ const allAvailablePlayers = useMemo(() => {
   }, [players]);
 
   return (
-    <main className={`min-h-screen newsprint-page text-[#111] transition-colors ${viewMode === 'SETUP' ? 'pb-32' : ''}`}>
+    <main className={`min-h-screen newsprint-page text-black transition-colors ${viewMode === 'SETUP' ? 'pb-32' : ''}`}>
       
       {showCelebration && (
         <div className="fixed inset-0 z-[100] pointer-events-none overflow-hidden">
-          <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-500 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/45 backdrop-blur-sm animate-in fade-in duration-500 flex items-center justify-center">
             <h2 className="text-5xl font-black text-white drop-shadow-2xl animate-bounce z-10 text-center px-4">
               {(currentWinner?.isCloudUser ? formatFirstName(currentWinner?.name) : currentWinner?.name)} Wins!
             </h2>
@@ -792,8 +792,8 @@ const allAvailablePlayers = useMemo(() => {
 
       {viewMode === 'SETUP' && (
         <div className="max-w-screen-md mx-auto animate-in fade-in slide-in-from-bottom-2 pb-24">
-          <div className="fixed top-0 left-0 right-0 h-16 bg-[#f8f8f5]/95 backdrop-blur-md border-b border-black/20 z-40 flex items-center justify-between px-4 max-w-screen-md mx-auto">
-            <h1 className="text-2xl font-black text-[#111] [font-family:Georgia,'Times_New_Roman',serif]">✷ Game Setup</h1>
+          <div className="fixed top-0 left-0 right-0 h-16 bg-panel/95 backdrop-blur-md border-b border-black/20 z-40 flex items-center justify-between px-4 max-w-screen-md mx-auto">
+            <h1 className="text-2xl font-black text-black font-display">✷ Game Setup</h1>
             <button 
               onClick={handleStartOrResumeGame} 
               disabled={players.length === 0}
@@ -836,7 +836,7 @@ const allAvailablePlayers = useMemo(() => {
                     </div>
                  ) : (
                     <div className="flex items-center gap-2">
-                      <span className="text-xl font-black text-slate-800 dark:text-white px-2">{activeGameName}</span>
+                      <span className="text-xl font-black text-black px-2">{activeGameName}</span>
                       <button onClick={() => { setEditNameInput(activeGameName); setIsEditingGameName(true); }} className="text-black/45 hover:text-black transition">✎</button>
                     </div>
                  )}
@@ -852,7 +852,7 @@ const allAvailablePlayers = useMemo(() => {
             )}
 
             <h2 className="text-sm font-bold text-black/55 uppercase tracking-widest mb-2 ml-1 mt-6">Game Rules</h2>
-            <div className="bg-[#fbfbf8] border border-black/20 rounded-none p-5 mb-8 space-y-4">
+            <div className="bg-panel border border-black/20 rounded-none p-5 mb-8 space-y-4">
               <label className="text-xs font-bold text-black/55 uppercase tracking-widest block">Win Condition</label>
               <div className="grid grid-cols-2 border border-black/20 bg-white">
                 <button onClick={() => setSessionWinCondition('HIGH')} className={`py-2.5 text-sm font-bold transition-all border-r border-black/20 ${currentWinCondition === 'HIGH' ? 'bg-black text-white' : 'text-black/70 hover:bg-black/5'}`}>High Score</button>
@@ -919,9 +919,9 @@ const allAvailablePlayers = useMemo(() => {
               createPlayerSlot={
                 isCreatingPlayer ? (
                   <div className="flex gap-2 mb-6 animate-in slide-in-from-top-2">
-                    <input type="text" value={newPlayerName} onChange={e => setNewPlayerName(e.target.value)} onKeyDown={e => e.key === 'Enter' && addPlayer()} placeholder="Player Name..." className="border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 rounded-xl flex-grow focus:outline-none focus:border-emerald-500 font-bold dark:text-white" autoFocus />
-                    <button onClick={addPlayer} className="bg-emerald-600 text-white px-5 rounded-xl font-bold">Add</button>
-                    <button onClick={() => setIsCreatingPlayer(false)} className="bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-4 rounded-xl font-bold">✕</button>
+                    <input type="text" value={newPlayerName} onChange={e => setNewPlayerName(e.target.value)} onKeyDown={e => e.key === 'Enter' && addPlayer()} placeholder="Player Name..." className="border-2 border-black/20 bg-white p-3 rounded-none flex-grow focus:outline-none focus:border-black font-bold" autoFocus />
+                    <button onClick={addPlayer} className="bg-black text-white px-5 rounded-none font-bold">Add</button>
+                    <button onClick={() => setIsCreatingPlayer(false)} className="bg-muted text-black/60 px-4 rounded-none font-bold">✕</button>
                   </div>
                 ) : undefined
               }
@@ -929,10 +929,10 @@ const allAvailablePlayers = useMemo(() => {
           </div>
 
           {activeEmojiPicker && (
-            <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
-              <div className="bg-[#fbfbf8] border border-black/20 rounded-none p-6 shadow-2xl w-full max-w-sm animate-in zoom-in-95 duration-200">
+            <div className="fixed inset-0 bg-black/45 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
+              <div className="bg-panel border border-black/20 rounded-none p-6 shadow-2xl w-full max-w-sm animate-in zoom-in-95 duration-200">
                 <div className="flex justify-between items-center mb-4">
-                  <h3 className="text-xl font-black text-[#111]">Choose Emoji</h3>
+                  <h3 className="text-xl font-black text-black">Choose Emoji</h3>
                   <button onClick={() => setActiveEmojiPicker(null)} className="w-8 h-8 flex items-center justify-center bg-white border border-black/20 rounded-none text-black/70 hover:text-black active:scale-95 transition-all">✕</button>
                 </div>
                 <div className="grid grid-cols-5 gap-3">
@@ -952,17 +952,17 @@ const allAvailablePlayers = useMemo(() => {
 
           {showSessionConflict && activeSession?.gameType && (
             <div className="fixed inset-0 z-[110] flex items-center justify-center p-6">
-              <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm animate-in fade-in" onClick={() => setShowSessionConflict(false)} />
-              <div className="relative w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2rem] p-6 shadow-2xl animate-in zoom-in-95 duration-200">
-                <h3 className="text-xl font-black mb-2 text-slate-800 dark:text-white">Active Game Found</h3>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
+              <div className="absolute inset-0 bg-black/45 backdrop-blur-sm animate-in fade-in" onClick={() => setShowSessionConflict(false)} />
+              <div className="relative w-full max-w-sm bg-white border border-black/20 rounded-none p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+                <h3 className="text-xl font-black mb-2 text-black">Active Game Found</h3>
+                <p className="text-sm text-black/60 mb-6 leading-relaxed">
                   A {activeSession.gameType === 'yahtzee' ? 'Yahtzee' : 'Custom Game'} session is already in progress. Save and close it, or delete it before starting this game.
                 </p>
                 <div className="flex flex-col gap-3">
-                  <button onClick={() => void resolveSessionConflict('save')} className="w-full bg-blue-600 text-white py-3 rounded-xl font-bold shadow-sm active:scale-95 transition-all">
+                  <button onClick={() => void resolveSessionConflict('save')} className="w-full bg-black text-white py-3 rounded-none font-bold shadow-sm active:scale-95 transition-all">
                     Save & Close
                   </button>
-                  <button onClick={() => void resolveSessionConflict('delete')} className="w-full bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border border-red-100 dark:border-red-900/30 py-3 rounded-xl font-bold active:scale-95 transition-all">
+                  <button onClick={() => void resolveSessionConflict('delete')} className="w-full bg-danger/10 text-danger border border-danger/30 py-3 rounded-none font-bold active:scale-95 transition-all">
                     Delete & Close
                   </button>
                 </div>
@@ -974,9 +974,9 @@ const allAvailablePlayers = useMemo(() => {
 
       {viewMode !== 'SETUP' && (
         <div className="max-w-screen-md mx-auto">
-          <div className="fixed top-0 left-0 right-0 h-16 bg-[#f8f8f5]/95 backdrop-blur-md border-b border-black/20 z-50 flex items-center justify-between px-4 max-w-screen-md mx-auto">
+          <div className="fixed top-0 left-0 right-0 h-16 bg-panel/95 backdrop-blur-md border-b border-black/20 z-50 flex items-center justify-between px-4 max-w-screen-md mx-auto">
             <div className="min-w-0 pr-4">
-              <h1 className="text-2xl font-black text-[#111] truncate [font-family:Georgia,'Times_New_Roman',serif]">{activeGameName}</h1>
+              <h1 className="text-2xl font-black text-black truncate font-display">{activeGameName}</h1>
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/55 truncate">
                 {customHeaderSubtitle}
               </p>
@@ -1009,13 +1009,13 @@ const allAvailablePlayers = useMemo(() => {
                       </colgroup>
                       <thead>
                         <tr>
-                          <th className="w-16 sticky left-0 top-0 z-40 bg-[#f6f6f2] border border-black/10 py-3 text-xs font-bold text-black/55 uppercase tracking-wider">
+                          <th className="w-16 sticky left-0 top-0 z-40 bg-canvas border border-black/10 py-3 text-xs font-bold text-black/55 uppercase tracking-wider">
                             Rnd
                           </th>
                           {validPlayers.map((p) => (
                             <th key={p.id} className="w-28 sticky top-0 z-20 bg-white/95 border border-black/10 p-3">
                               <div className="flex flex-col items-center gap-1">
-                                <div className="w-10 h-10 bg-[#f6f6f2] border border-black/20 rounded-none flex items-center justify-center text-xl overflow-hidden">
+                                <div className="w-10 h-10 bg-canvas border border-black/20 rounded-none flex items-center justify-center text-xl overflow-hidden">
                                   {p.isCloudUser && p.photoURL && !p.useCustomEmoji ? (
                                     <Image src={p.photoURL} alt={p.name} width={40} height={40} unoptimized className="w-full h-full object-cover rounded-none" />
                                   ) : (
@@ -1034,7 +1034,7 @@ const allAvailablePlayers = useMemo(() => {
                     <tbody>
                       {rounds.map(round => (
                         <tr key={round.roundId} className="bg-white">
-                          <td className="w-16 p-2 border border-black/10 align-middle bg-[#f6f6f2] sticky left-0 z-10">
+                          <td className="w-16 p-2 border border-black/10 align-middle bg-canvas sticky left-0 z-10">
                             <div className="flex items-center justify-between px-1">
                               <span className="text-black/65 font-bold ml-1">{round.roundId}</span>
                               <button onClick={e => { e.stopPropagation(); removeRound(round.roundId); }} className="text-black/35 hover:text-black px-1">✕</button>
@@ -1071,7 +1071,7 @@ const allAvailablePlayers = useMemo(() => {
                     </tfoot></table>
                 </div>
 
-                <div className="shrink-0 mt-3 rounded-none border border-black/20 bg-[#f6f6f2] p-3">
+                <div className="shrink-0 mt-3 rounded-none border border-black/20 bg-canvas p-3">
                     <div className="flex flex-row gap-2">
                       {isGameOver ? (
                         <button
@@ -1119,7 +1119,7 @@ const allAvailablePlayers = useMemo(() => {
                     return {
                       id: p.id,
                       name: p.isCloudUser ? formatFirstName(p.name) : p.name.split(' ')[0] || p.name,
-                      color: graphLineStyles[index]?.stroke || '#111111',
+                      color: graphLineStyles[index]?.stroke || 'var(--series-1)',
                       strokeWidth: graphLineStyles[index]?.strokeWidth || 3,
                       strokeDasharray: graphLineStyles[index]?.strokeDasharray || '',
                       finalScore: runningTotal,
@@ -1159,7 +1159,7 @@ const allAvailablePlayers = useMemo(() => {
         <div className="grid grid-cols-3 gap-2">
           <button
             onClick={() => setInputValue(p => p === '0' ? '-' : p === '-' ? '0' : p.startsWith('-') ? p.substring(1) : '-' + p)}
-            className="border border-black/20 bg-[#e2e2dc] py-3 text-lg font-black text-black transition-colors active:bg-black active:text-white"
+            className="border border-black/20 bg-muted py-3 text-lg font-black text-black transition-colors active:bg-black active:text-white"
           >
             +/-
           </button>
@@ -1171,7 +1171,7 @@ const allAvailablePlayers = useMemo(() => {
           </button>
           <button
             onClick={() => setInputValue(p => p.slice(0, -1) || '0')}
-            className="border border-black/20 bg-[#ecece7] py-3 text-xl font-black text-black transition-colors active:bg-black active:text-white"
+            className="border border-black/20 bg-muted py-3 text-xl font-black text-black transition-colors active:bg-black active:text-white"
           >
             ⌫
           </button>

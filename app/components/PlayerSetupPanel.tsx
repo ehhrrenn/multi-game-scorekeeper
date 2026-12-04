@@ -89,14 +89,14 @@ export default function PlayerSetupPanel({
 
       <div className="space-y-3">
         {activePlayers.length === 0 ? (
-          <div className="rounded-none border border-black/20 bg-[#fbfbf8] p-6 text-center text-black/55 font-medium">
+          <div className="rounded-none border border-black/20 bg-panel p-6 text-center text-black/55 font-medium">
             {emptyMessage}
           </div>
         ) : (
           activePlayers.map((player, index) => (
             <div
               key={player.id}
-              className="flex items-center gap-3 rounded-none border border-black/20 bg-[#fbfbf8] p-4"
+              className="flex items-center gap-3 rounded-none border border-black/20 bg-panel p-4"
             >
               <button
                 onClick={() => onEmojiClick(player.id)}

@@ -24,7 +24,7 @@ export default function DiceRollerSheet({ open, onClose, gameType, usedCategoryI
         className="fixed inset-0 z-[90] bg-black/45"
         onClick={onClose}
       />
-      <div className="fixed bottom-0 left-0 right-0 z-[100] mx-auto max-w-screen-md border-x border-t border-black/30 bg-[#f7f7f2] text-black shadow-[0_-10px_30px_rgba(0,0,0,0.22)] animate-in slide-in-from-bottom-full">
+      <div className="fixed bottom-0 left-0 right-0 z-[100] mx-auto max-w-screen-md border-x border-t border-black/30 bg-panel text-black shadow-[0_-10px_30px_rgba(0,0,0,0.22)] animate-in slide-in-from-bottom-full">
         {/* Header */}
         <div className="flex items-center justify-between px-4 pt-4 pb-2">
           <h2 className="text-base font-black text-black tracking-tight">

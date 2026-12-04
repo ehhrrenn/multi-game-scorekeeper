@@ -280,7 +280,7 @@ export default function FarklePage() {
     completedRoundCount + (isGameComplete ? 0 : 1)
   );
   const graphLineStyles = useMemo(() => {
-    const shades = ['#111111', '#2e2e2e', '#4a4a4a', '#666666', '#7a7a7a', '#909090', '#3a3a3a', '#555555'];
+    const shades = Array.from({ length: 8 }, (_, i) => `var(--series-${i + 1})`);
     const widths = [4, 3.5, 3.5, 3, 3, 2.5, 2.5, 2];
     const dashes = ['', '10 6', '4 4', '14 6 2 6', '2 4', '12 4', '8 3 2 3', '1 4'];
 
@@ -839,10 +839,10 @@ export default function FarklePage() {
 
   if (phase === 'PLAYING') {
     return (
-      <div className="min-h-screen bg-[#f6f6f2] font-sans text-black">
+      <div className="min-h-screen bg-canvas font-sans text-black newsprint-page">
         {showCelebration && (
           <div className="fixed inset-0 z-[120] pointer-events-none overflow-hidden">
-            <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-500 flex items-center justify-center">
+            <div className="absolute inset-0 bg-black/45 backdrop-blur-sm animate-in fade-in duration-500 flex items-center justify-center">
               <h2 className="text-5xl font-black text-white drop-shadow-2xl animate-bounce z-10 text-center px-4">
                 {winningPlayers.map((player) => displayPlayerName(player)).join(', ')} Wins!
               </h2>
@@ -866,9 +866,9 @@ export default function FarklePage() {
           </div>
         )}
 
-        <div className="fixed top-0 left-0 right-0 h-16 bg-[#f8f8f5]/95 backdrop-blur-md border-b border-black/20 z-50 flex items-center justify-between px-4 max-w-screen-md mx-auto">
+        <div className="fixed top-0 left-0 right-0 h-16 bg-panel/95 backdrop-blur-md border-b border-black/20 z-50 flex items-center justify-between px-4 max-w-screen-md mx-auto">
           <div className="min-w-0 pr-4">
-            <h1 className="text-2xl font-black text-[#111] truncate [font-family:Georgia,'Times_New_Roman',serif]">{mode === 'stealing' ? 'Farkle Stealing' : 'Farkle'}</h1>
+            <h1 className="text-2xl font-black text-black truncate font-display">{mode === 'stealing' ? 'Farkle Stealing' : 'Farkle'}</h1>
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/55 truncate">
               {usesRoundWinCondition
                 ? `First through ${settings.roundCount} rounds • Round ${currentRoundIndex + 1}`
@@ -903,15 +903,15 @@ export default function FarklePage() {
                   </colgroup>
                   <thead>
                     <tr>
-                      <th className="w-16 sticky left-0 top-0 z-40 bg-[#f6f6f2] py-3 text-xs font-bold text-black/55 uppercase tracking-wider">
+                      <th className="w-16 sticky left-0 top-0 z-40 bg-canvas py-3 text-xs font-bold text-black/55 uppercase tracking-wider">
                         Rnd
                       </th>
                       {players.map((player, index) => {
                         const isCurrentPlayer = index === currentPlayerIndex && !isGameComplete;
                         return (
-                          <th key={player.id} className={`w-28 sticky top-0 z-20 p-3 ${isCurrentPlayer ? 'bg-[#ededea]' : 'bg-white'}`}>
+                          <th key={player.id} className={`w-28 sticky top-0 z-20 p-3 ${isCurrentPlayer ? 'bg-muted' : 'bg-white'}`}>
                             <div className="flex flex-col items-center gap-1">
-                              <div className="w-10 h-10 bg-[#f6f6f2] border border-black/20 rounded-none flex items-center justify-center text-xl overflow-hidden">
+                              <div className="w-10 h-10 bg-canvas border border-black/20 rounded-none flex items-center justify-center text-xl overflow-hidden">
                                 {player.isCloudUser && player.photoURL && !player.useCustomEmoji ? (
                                   <Image src={player.photoURL} alt={player.name} width={40} height={40} unoptimized referrerPolicy="no-referrer" className="w-full h-full object-cover rounded-none" />
                                 ) : (
@@ -930,7 +930,7 @@ export default function FarklePage() {
                   <tbody>
                     {Array.from({ length: visibleRoundCount }).map((_, roundIndex) => (
                       <tr key={roundIndex} className="bg-white">
-                        <td className="w-16 p-2 align-middle bg-[#f6f6f2] text-center text-sm font-bold text-black/65 sticky left-0 z-10">
+                        <td className="w-16 p-2 align-middle bg-canvas text-center text-sm font-bold text-black/65 sticky left-0 z-10">
                           {roundIndex + 1}
                         </td>
                         {players.map((player) => {
@@ -991,7 +991,7 @@ export default function FarklePage() {
                   return {
                     id: player.id,
                     name: displayPlayerName(player),
-                    color: graphLineStyles[index]?.stroke || '#111111',
+                    color: graphLineStyles[index]?.stroke || 'var(--series-1)',
                     strokeWidth: graphLineStyles[index]?.strokeWidth || 3,
                     strokeDasharray: graphLineStyles[index]?.strokeDasharray || '',
                     finalScore: runningTotal,
@@ -1003,7 +1003,7 @@ export default function FarklePage() {
           )}
 
           <div className="shrink-0 mt-3">
-            <div className="rounded-none border border-black/20 bg-[#f6f6f2] p-3">
+            <div className="rounded-none border border-black/20 bg-canvas p-3">
               <div className="flex gap-2">
                 {!isGameComplete && currentPlayer && (
                   <button
@@ -1035,40 +1035,40 @@ export default function FarklePage() {
         {combinedPromptCell && (
           <div className="fixed inset-0 z-[110] flex items-center justify-center p-6">
             <div
-              className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm animate-in fade-in"
+              className="absolute inset-0 bg-black/45 backdrop-blur-sm animate-in fade-in"
               onClick={() => {
                 setStealOfferCell(null);
                 setChasePromptCell(null);
               }}
             />
-            <div className="relative w-full max-w-sm rounded-[2rem] border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900 animate-in zoom-in-95 duration-200">
-              <h3 className="text-xl font-black text-slate-800 dark:text-white mb-2">
+            <div className="relative w-full max-w-sm rounded-none border border-black/20 bg-white p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+              <h3 className="text-xl font-black text-black mb-2">
                 {stealOfferCell ? 'Steal Previous Score?' : 'Score To Beat'}
               </h3>
               {chasePromptInfo && (
-                <div className="mb-5 rounded-2xl border-2 border-amber-300 bg-gradient-to-b from-amber-50 to-orange-50 px-4 py-4 text-slate-900 shadow-sm dark:border-amber-700/80 dark:from-amber-900/30 dark:to-orange-900/20 dark:text-amber-100">
-                  <p className="text-sm font-black tracking-[0.01em] text-amber-700 dark:text-amber-300">
+                <div className="mb-5 rounded-none border-2 border-accent bg-accent/10 px-4 py-4 text-black shadow-sm">
+                  <p className="text-sm font-black tracking-[0.01em] text-accent">
                     {displayPlayerName(players.find((p) => p.id === targetChaseState.leaderId) || { id: '', name: 'Player', emoji: '☞' })} has reached the target
                   </p>
-                  <p className="mt-1 text-sm font-bold uppercase tracking-[0.08em] text-slate-700 dark:text-amber-200/90">
+                  <p className="mt-1 text-sm font-bold uppercase tracking-[0.08em] text-black">
                     Score To Beat
                   </p>
-                  <p className="text-4xl leading-none font-black text-orange-600 dark:text-orange-300">
+                  <p className="text-4xl leading-none font-black text-accent">
                     {chasePromptInfo.scoreToBeat.toLocaleString()}
                   </p>
                   {chasePromptInfo.isCurrentLeader ? (
-                    <p className="mt-2 text-base font-bold leading-snug text-slate-700 dark:text-amber-100/90">
+                    <p className="mt-2 text-base font-bold leading-snug text-black">
                       {displayPlayerName(players.find((p) => p.id === combinedPromptCell.playerId) || { id: '', name: 'Player', emoji: '☞' })} is currently leading. Everyone else must beat this score.
                     </p>
                   ) : (
                     <>
-                      <p className="mt-3 text-sm font-bold uppercase tracking-[0.08em] text-slate-700 dark:text-amber-200/90">
+                      <p className="mt-3 text-sm font-bold uppercase tracking-[0.08em] text-black">
                         Needed To Pass
                       </p>
-                      <p className="text-4xl leading-none font-black text-red-600 dark:text-red-300">
+                      <p className="text-4xl leading-none font-black text-danger">
                         {chasePromptInfo.pointsNeededToPass.toLocaleString()}
                       </p>
-                      <p className="mt-2 text-base font-bold leading-snug text-slate-700 dark:text-amber-100/90">
+                      <p className="mt-2 text-base font-bold leading-snug text-black">
                         {displayPlayerName(players.find((p) => p.id === combinedPromptCell.playerId) || { id: '', name: 'Player', emoji: '☞' })} must clear this number this turn.
                       </p>
                     </>
@@ -1076,7 +1076,7 @@ export default function FarklePage() {
                 </div>
               )}
               {stealOfferCell && (
-                <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400 mb-6">
+                <p className="text-sm leading-relaxed text-black/60 mb-6">
                   {stealOfferSource
                     ? `${displayPlayerName(stealOfferSource.player)} scored ${stealOfferSource.score} points ${stealOfferSource.roundIndex === stealOfferCell.roundIndex ? 'this round' : 'last round'}. Accept it to preload the num pad, or start fresh.`
                     : 'Accept the previous score to preload the num pad, or start fresh.'}
@@ -1085,18 +1085,18 @@ export default function FarklePage() {
               <div className="flex flex-col gap-3">
                 {stealOfferCell ? (
                   <>
-                    <button onClick={acceptStealOffer} className="w-full rounded-xl bg-blue-600 py-3 font-bold text-white shadow-sm active:scale-95 transition">
+                    <button onClick={acceptStealOffer} className="w-full rounded-none bg-black py-3 font-bold text-white shadow-sm active:scale-95 transition">
                       Accept & Build On
                     </button>
-                    <button onClick={quickSelectFarkleFromStealOffer} className="w-full rounded-xl bg-red-600 py-3 font-bold text-white shadow-sm active:scale-95 transition">
+                    <button onClick={quickSelectFarkleFromStealOffer} className="w-full rounded-none bg-danger py-3 font-bold text-white shadow-sm active:scale-95 transition">
                       Farkle (0)
                     </button>
-                    <button onClick={rejectStealOffer} className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 font-bold text-slate-700 active:scale-95 transition dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                    <button onClick={rejectStealOffer} className="w-full rounded-none border border-black/20 bg-muted py-3 font-bold text-black active:scale-95 transition">
                       Start Fresh
                     </button>
                   </>
                 ) : (
-                  <button onClick={continueFromCombinedPrompt} className="w-full rounded-xl bg-blue-600 py-3 font-bold text-white shadow-sm active:scale-95 transition">
+                  <button onClick={continueFromCombinedPrompt} className="w-full rounded-none bg-black py-3 font-bold text-white shadow-sm active:scale-95 transition">
                     Continue
                   </button>
                 )}
@@ -1126,13 +1126,13 @@ export default function FarklePage() {
           submitDisabled={!isScoreValid}
           headerExtra={
             acceptedStolenScore !== null ? (
-              <p className="mt-2 text-center text-xs font-bold uppercase tracking-[0.18em] text-amber-500">
+              <p className="mt-2 text-center text-xs font-bold uppercase tracking-[0.18em] text-accent">
                 Stolen base: {acceptedStolenScore}
               </p>
             ) : undefined
           }
         >
-          <div className="mb-3 flex border border-black/20 bg-[#ecece7] p-1">
+          <div className="mb-3 flex border border-black/20 bg-muted p-1">
             <button
               onClick={() => setEntryMode('quick')}
               className={`flex-1 py-2 text-sm font-black uppercase tracking-[0.08em] transition-colors ${
@@ -1181,7 +1181,7 @@ export default function FarklePage() {
           <div className="grid grid-cols-3 gap-2">
             <button
               onClick={() => { setInputValue('0'); setAcceptedStolenScore(null); }}
-              className="border border-black/20 bg-[#e2e2dc] py-3 text-lg font-black text-black transition-colors active:bg-black active:text-white"
+              className="border border-black/20 bg-muted py-3 text-lg font-black text-black transition-colors active:bg-black active:text-white"
             >
               {acceptedStolenScore !== null ? 'Clear Steal' : 'Clear'}
             </button>
@@ -1193,7 +1193,7 @@ export default function FarklePage() {
             </button>
             <button
               onClick={() => setInputValue((prev) => (prev.length <= 1 ? '0' : prev.slice(0, -1)))}
-              className="border border-black/20 bg-[#ecece7] py-3 text-xl font-black text-black transition-colors active:bg-black active:text-white"
+              className="border border-black/20 bg-muted py-3 text-xl font-black text-black transition-colors active:bg-black active:text-white"
             >
               ⌫
             </button>
@@ -1202,17 +1202,17 @@ export default function FarklePage() {
 
         {showSessionConflict && activeSession?.gameType && (
           <div className="fixed inset-0 z-[110] flex items-center justify-center p-6">
-            <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm animate-in fade-in" onClick={() => setShowSessionConflict(false)} />
-            <div className="relative w-full max-w-sm rounded-[2rem] border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900 animate-in zoom-in-95 duration-200">
-              <h3 className="mb-2 text-xl font-black text-slate-800 dark:text-white">Active Game Found</h3>
-              <p className="mb-6 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+            <div className="absolute inset-0 bg-black/45 backdrop-blur-sm animate-in fade-in" onClick={() => setShowSessionConflict(false)} />
+            <div className="relative w-full max-w-sm rounded-none border border-black/20 bg-white p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+              <h3 className="mb-2 text-xl font-black text-black">Active Game Found</h3>
+              <p className="mb-6 text-sm leading-relaxed text-black/60">
                 A {activeSession.gameType === 'custom' ? 'Custom Game' : activeSession.gameType === 'yahtzee' ? 'Yahtzee' : 'Farkle'} session is already in progress. Save and close it, or delete it before starting Farkle.
               </p>
               <div className="flex flex-col gap-3">
-                <button onClick={() => void resolveSessionConflict('save')} className="w-full rounded-xl bg-blue-600 py-3 font-bold text-white shadow-sm active:scale-95 transition">
+                <button onClick={() => void resolveSessionConflict('save')} className="w-full rounded-none bg-black py-3 font-bold text-white shadow-sm active:scale-95 transition">
                   Save & Close
                 </button>
-                <button onClick={() => void resolveSessionConflict('delete')} className="w-full rounded-xl border border-red-100 bg-red-50 py-3 font-bold text-red-600 transition active:scale-95 dark:border-red-900/30 dark:bg-red-900/20 dark:text-red-400">
+                <button onClick={() => void resolveSessionConflict('delete')} className="w-full rounded-none border border-danger/30 bg-danger/10 py-3 font-bold text-danger transition active:scale-95">
                   Delete & Close
                 </button>
               </div>
@@ -1232,9 +1232,9 @@ export default function FarklePage() {
   }
 
   return (
-      <div className="min-h-screen bg-[#f6f6f2] pb-24 font-sans text-black animate-in fade-in slide-in-from-bottom-2">
-      <div className="fixed top-0 left-0 right-0 h-16 bg-[#f8f8f5]/95 backdrop-blur-md border-b border-black/20 z-40 flex items-center justify-between px-4 max-w-screen-md mx-auto">
-        <h1 className="text-2xl font-black text-[#111] flex items-center gap-2 [font-family:Georgia,'Times_New_Roman',serif]">Farkle Setup</h1>
+      <div className="min-h-screen bg-canvas pb-24 font-sans text-black newsprint-page animate-in fade-in slide-in-from-bottom-2">
+      <div className="fixed top-0 left-0 right-0 h-16 bg-panel/95 backdrop-blur-md border-b border-black/20 z-40 flex items-center justify-between px-4 max-w-screen-md mx-auto">
+        <h1 className="text-2xl font-black text-black flex items-center gap-2 font-display">Farkle Setup</h1>
         <button
           onClick={() => startGame()}
           disabled={players.length === 0}
@@ -1246,7 +1246,7 @@ export default function FarklePage() {
 
       <div className="mx-auto max-w-screen-md p-6 pt-[88px]">
         <h2 className="mb-2 ml-1 text-sm font-bold uppercase tracking-widest text-black/55">Game Rules</h2>
-        <div className="mb-6 rounded-none border border-black/20 bg-[#fbfbf8] p-5">
+        <div className="mb-6 rounded-none border border-black/20 bg-panel p-5">
           <label className="mb-3 block text-xs font-bold uppercase tracking-widest text-black/55">Farkle Mode</label>
           <div className="flex border border-black/20 bg-white p-1 rounded-none">
             <button onClick={() => setMode('regular')} className={`flex-1 rounded-none py-2.5 text-sm font-bold transition-all ${mode === 'regular' ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}>Regular</button>
@@ -1255,7 +1255,7 @@ export default function FarklePage() {
         </div>
 
         <h2 className="mb-2 ml-1 text-sm font-bold uppercase tracking-widest text-black/55">Win Conditions</h2>
-        <div className="mb-8 rounded-none border border-black/20 bg-[#fbfbf8] p-5">
+        <div className="mb-8 rounded-none border border-black/20 bg-panel p-5">
           <label className="mb-3 block text-xs font-bold uppercase tracking-widest text-black/55">Win Method</label>
           <div className="mb-4 flex border border-black/20 bg-white p-1 rounded-none">
             <button
@@ -1344,7 +1344,7 @@ export default function FarklePage() {
           onClearSetup={() => setShowClearSetupConfirm(true)}
           createPlayerSlot={
             isCreatingPlayer ? (
-              <div className="mb-6 rounded-none border border-black/20 bg-[#fbfbf8] p-4 animate-in fade-in slide-in-from-top-2">
+              <div className="mb-6 rounded-none border border-black/20 bg-panel p-4 animate-in fade-in slide-in-from-top-2">
                 <div className="flex gap-2">
                   <input
                     value={newPlayerName}
@@ -1364,8 +1364,8 @@ export default function FarklePage() {
 
       {activeEmojiPicker && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-6">
-          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm animate-in fade-in" onClick={() => setActiveEmojiPicker(null)} />
-          <div className="relative grid max-w-sm grid-cols-5 gap-2 rounded-none border border-black/20 bg-[#fbfbf8] p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+          <div className="absolute inset-0 bg-black/45 backdrop-blur-sm animate-in fade-in" onClick={() => setActiveEmojiPicker(null)} />
+          <div className="relative grid max-w-sm grid-cols-5 gap-2 rounded-none border border-black/20 bg-panel p-6 shadow-2xl animate-in zoom-in-95 duration-200">
             {EMOJIS.map((emoji) => (
               <button
                 key={emoji}
@@ -1384,15 +1384,15 @@ export default function FarklePage() {
 
       {showClearSetupConfirm && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-6">
-          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm animate-in fade-in" onClick={() => setShowClearSetupConfirm(false)} />
-          <div className="relative w-full max-w-sm rounded-[2rem] border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900 animate-in zoom-in-95 duration-200">
-            <h3 className="mb-2 text-xl font-black text-slate-800 dark:text-white">Clear Farkle Setup?</h3>
-            <p className="mb-6 text-sm leading-relaxed text-slate-500 dark:text-slate-400">This removes the current Farkle setup and any in-progress local board.</p>
+          <div className="absolute inset-0 bg-black/45 backdrop-blur-sm animate-in fade-in" onClick={() => setShowClearSetupConfirm(false)} />
+          <div className="relative w-full max-w-sm rounded-none border border-black/20 bg-white p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+            <h3 className="mb-2 text-xl font-black text-black">Clear Farkle Setup?</h3>
+            <p className="mb-6 text-sm leading-relaxed text-black/60">This removes the current Farkle setup and any in-progress local board.</p>
             <div className="flex flex-col gap-3">
-              <button onClick={() => { resetGameState(); setShowClearSetupConfirm(false); }} className="w-full rounded-xl bg-red-50 py-3 font-bold text-red-600 transition active:scale-95 dark:bg-red-900/20 dark:text-red-400">
+              <button onClick={() => { resetGameState(); setShowClearSetupConfirm(false); }} className="w-full rounded-none bg-danger/10 py-3 font-bold text-danger transition active:scale-95">
                 Clear Setup
               </button>
-              <button onClick={() => setShowClearSetupConfirm(false)} className="w-full rounded-xl bg-slate-100 py-3 font-bold text-slate-700 transition active:scale-95 dark:bg-slate-800 dark:text-slate-200">
+              <button onClick={() => setShowClearSetupConfirm(false)} className="w-full rounded-none bg-muted py-3 font-bold text-black transition active:scale-95">
                 Cancel
               </button>
             </div>
@@ -1402,13 +1402,13 @@ export default function FarklePage() {
 
       {showSessionConflict && activeSession?.gameType && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-6">
-          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm animate-in fade-in" onClick={() => setShowSessionConflict(false)} />
-          <div className="relative w-full max-w-sm rounded-[2rem] border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900 animate-in zoom-in-95 duration-200">
-            <h3 className="mb-2 text-xl font-black text-slate-800 dark:text-white">Active Game Found</h3>
-            <p className="mb-6 text-sm leading-relaxed text-slate-500 dark:text-slate-400">A different game session is already in progress. Save and close it, or delete it before starting Farkle.</p>
+          <div className="absolute inset-0 bg-black/45 backdrop-blur-sm animate-in fade-in" onClick={() => setShowSessionConflict(false)} />
+          <div className="relative w-full max-w-sm rounded-none border border-black/20 bg-white p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+            <h3 className="mb-2 text-xl font-black text-black">Active Game Found</h3>
+            <p className="mb-6 text-sm leading-relaxed text-black/60">A different game session is already in progress. Save and close it, or delete it before starting Farkle.</p>
             <div className="flex flex-col gap-3">
-              <button onClick={() => void resolveSessionConflict('save')} className="w-full rounded-xl bg-blue-600 py-3 font-bold text-white shadow-sm active:scale-95 transition">Save & Close</button>
-              <button onClick={() => void resolveSessionConflict('delete')} className="w-full rounded-xl border border-red-100 bg-red-50 py-3 font-bold text-red-600 transition active:scale-95 dark:border-red-900/30 dark:bg-red-900/20 dark:text-red-400">Delete & Close</button>
+              <button onClick={() => void resolveSessionConflict('save')} className="w-full rounded-none bg-black py-3 font-bold text-white shadow-sm active:scale-95 transition">Save & Close</button>
+              <button onClick={() => void resolveSessionConflict('delete')} className="w-full rounded-none border border-danger/30 bg-danger/10 py-3 font-bold text-danger transition active:scale-95">Delete & Close</button>
             </div>
           </div>
         </div>

@@ -178,18 +178,18 @@ export default function RosterPage() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-screen bg-[#f6f6f2] text-[#111]">
+      <div className="flex justify-center items-center h-screen bg-canvas text-black">
         <div className="h-12 w-12 border-2 border-black border-t-transparent animate-spin"></div>
       </div>
     );
   }
 
 return (
-    <div className="min-h-screen bg-[#f6f6f2] text-[#111] pb-32 transition-colors newsprint-page">
+    <div className="min-h-screen bg-canvas text-black pb-32 transition-colors newsprint-page">
       
-      <div className="sticky top-0 z-40 bg-[#fbfbf8]/95 backdrop-blur-md border-b border-black/20">
+      <div className="sticky top-0 z-40 bg-panel/95 backdrop-blur-md border-b border-black/20">
         <div className="max-w-screen-md mx-auto px-4 h-16 flex items-center justify-between">
-          <h1 className="text-2xl font-black tracking-tight [font-family:Georgia,'Times_New_Roman',serif]">All Players</h1>
+          <h1 className="text-2xl font-black tracking-tight font-display">All Players</h1>
           <span className="bg-white text-black px-3 py-1 rounded-none text-xs font-bold border border-black/20 uppercase tracking-[0.18em]">
             {allPlayers.length} Total Players
           </span>
@@ -209,7 +209,7 @@ return (
         {loading ? (
           <div className="text-center p-8 text-black/55 font-medium">Syncing Cloud Roster...</div>
         ) : playerStats.length === 0 ? (
-          <div className="bg-[#fbfbf8] rounded-none p-8 text-center text-black/55 font-medium border border-black/20 border-dashed">
+          <div className="bg-panel rounded-none p-8 text-center text-black/55 font-medium border border-black/20 border-dashed">
             No players found. Start a game to add players!
           </div>
         ) : (
@@ -218,7 +218,7 @@ return (
               <Link 
                 key={p.playerId} 
                 href={`/roster/${p.playerId}`}
-                className="block bg-[#fbfbf8] border border-black/20 rounded-none p-4 hover:border-black active:translate-y-px transition-all"
+                className="block bg-panel border border-black/20 rounded-none p-4 hover:border-black active:translate-y-px transition-all"
               >
                 <div className="flex items-center gap-4 mb-4">
                   
@@ -233,7 +233,7 @@ return (
                   
                   {/* Name and Topline Stats */}
                   <div className="flex-1 min-w-0">
-                    <div className="text-lg font-black flex items-center gap-2 truncate [font-family:Georgia,'Times_New_Roman',serif]">
+                    <div className="text-lg font-black flex items-center gap-2 truncate font-display">
                       <span className="truncate">{p.isCloudUser ? formatFirstName(p.name) : p.name}</span>
                       {p.isCloudUser && <span className="text-xs flex-shrink-0 text-black/55">◈</span>}
                     </div>

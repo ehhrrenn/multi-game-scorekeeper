@@ -1,69 +1,299 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * THEMES
+ * ------
+ * Every colour in the app comes from the variables below. Tailwind's `black` and
+ * `white` are pointed at --ink and --paper, so classes like `bg-black`,
+ * `text-black/55` and `bg-white` follow the active theme. A theme is picked by
+ * setting `data-theme` on <html> (boot script in lib/themes.ts, picker in app/components/ThemePicker.tsx).
+ */
+@theme inline {
+  --color-black: var(--ink);
+  --color-white: var(--paper);
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-muted: var(--muted);
+  --color-disabled: var(--disabled);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --font-sans: var(--theme-font-body);
+  --font-display: var(--theme-font-display);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ---------- Newsprint (default) ---------- */
+:root {
+  --ink: #111111;
+  --paper: #ffffff;
+  --canvas: #f6f6f2;
+  --panel: #fbfbf8;
+  --muted: #ecece7;
+  --disabled: #d9d9d3;
+  --accent: #c8901a;
+  --danger: #b42318;
+  --texture:
+    linear-gradient(rgba(0, 0, 0, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.02) 1px, transparent 1px);
+  --texture-size: 4px 4px, 4px 4px;
+  --theme-font-body: Arial, Helvetica, sans-serif;
+  --theme-font-display: Georgia, 'Times New Roman', serif;
+  --graph-grid: #d1d1cb;
+  --graph-axis: #6f6f69;
+  --graph-label: #4a4a44;
+  --series-1: #111111;
+  --series-2: #2e2e2e;
+  --series-3: #4a4a4a;
+  --series-4: #666666;
+  --series-5: #7a7a7a;
+  --series-6: #909090;
+  --series-7: #3a3a3a;
+  --series-8: #555555;
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not([data-theme]),
+  :root[data-theme='newsprint'] {
+    --ink: #eeeeea;
+    --paper: #151514;
+    --canvas: #0c0c0b;
+    --panel: #181817;
+    --muted: #2a2a27;
+    --disabled: #3a3a36;
+    --accent: #e0aa3e;
+    --danger: #f97066;
+    --texture:
+      linear-gradient(rgba(208, 217, 153, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(208, 217, 153, 0.045) 1px, transparent 1px);
+    --graph-grid: #34342f;
+    --graph-axis: #8d8d85;
+    --graph-label: #b5b5ad;
+    --series-1: #f2f2ee;
+    --series-2: #d6d6d0;
+    --series-3: #bababa;
+    --series-4: #9e9e9a;
+    --series-5: #8a8a86;
+    --series-6: #767672;
+    --series-7: #c8c8c2;
+    --series-8: #acaca6;
+    color-scheme: dark;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------- Clean: quiet, modern, follows light/dark ---------- */
+:root[data-theme='clean'] {
+  --ink: #16181b;
+  --paper: #ffffff;
+  --canvas: #f3f3f0;
+  --panel: #fafaf8;
+  --muted: #e7e7e3;
+  --disabled: #d3d3ce;
+  --accent: #2e6b52;
+  --danger: #b42318;
+  --texture: none;
+  --texture-size: auto;
+  --theme-font-body: 'Helvetica Neue', Helvetica, 'Segoe UI', Roboto, Arial, sans-serif;
+  --theme-font-display: 'Helvetica Neue', Helvetica, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-weight-black: 700;
+  --graph-grid: #e2e2de;
+  --graph-axis: #8b8b86;
+  --graph-label: #5d5d59;
+  --series-1: #16181b;
+  --series-2: #2e6b52;
+  --series-3: #b4632a;
+  --series-4: #3d5a8a;
+  --series-5: #8b3a5e;
+  --series-6: #6f7d2c;
+  --series-7: #0f6f78;
+  --series-8: #7a7a75;
+  color-scheme: light;
 }
 
-.newsprint-page {
-  background-color: #f6f6f2;
-  background-image:
-    linear-gradient(rgba(0, 0, 0, 0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.02) 1px, transparent 1px);
-  background-size: 4px 4px, 4px 4px;
-  color: #111;
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='clean'] {
+    --ink: #ececea;
+    --paper: #1b1c1f;
+    --canvas: #121315;
+    --panel: #18191c;
+    --muted: #2a2b2f;
+    --disabled: #3a3b40;
+    --accent: #5fb08e;
+    --danger: #f97066;
+    --graph-grid: #2c2d31;
+    --graph-axis: #8b8c92;
+    --graph-label: #a9aab0;
+    --series-1: #ececea;
+    --series-2: #5fb08e;
+    --series-3: #e08a4f;
+    --series-4: #7d9bd1;
+    --series-5: #d47aa2;
+    --series-6: #a9b85a;
+    --series-7: #4fb6bf;
+    --series-8: #9a9a95;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='clean'] .font-display {
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+/* ---------- Vaporwave Mall ---------- */
+:root[data-theme='vaporwave'] {
+  --ink: #2b0a4a;
+  --paper: #fff4fd;
+  --canvas: #ffd9f4;
+  --panel: #fff0fb;
+  --muted: #f1d2ff;
+  --disabled: #e2c6ea;
+  --accent: #00b8e6;
+  --danger: #e0115f;
+  --texture:
+    linear-gradient(rgba(185, 103, 255, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(1, 205, 254, 0.18) 1px, transparent 1px),
+    linear-gradient(180deg, #ffd1f1 0%, #e6d4ff 45%, #c9f6ff 100%);
+  --texture-size: 28px 28px, 28px 28px, 100% 100%;
+  --theme-font-body: 'Trebuchet MS', Verdana, sans-serif;
+  --theme-font-display: 'Times New Roman', Times, serif;
+  --graph-grid: #ecc4f2;
+  --graph-axis: #8a4fb8;
+  --graph-label: #6b2c96;
+  --series-1: #ff2a8a;
+  --series-2: #00a6d6;
+  --series-3: #7a04eb;
+  --series-4: #ff8a00;
+  --series-5: #00a878;
+  --series-6: #c41bd6;
+  --series-7: #2b0a4a;
+  --series-8: #5b6cff;
+  color-scheme: light;
+}
+
+:root[data-theme='vaporwave'] body,
+:root[data-theme='vaporwave'] .newsprint-page {
+  background-attachment: fixed;
+}
+
+:root[data-theme='vaporwave'] .font-display {
+  font-style: italic;
+  background: linear-gradient(90deg, #ff2a8a, #7a04eb 45%, #00a6d6);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: vapor-shimmer 6s ease-in-out infinite alternate;
+}
+
+:root[data-theme='vaporwave'] button.bg-black {
+  background-image: linear-gradient(135deg, #7a04eb 0%, #ff2a8a 100%);
+  box-shadow: 0 0 14px rgba(255, 42, 138, 0.45), 0 0 2px rgba(1, 205, 254, 0.9) inset;
+}
+
+:root[data-theme='vaporwave'] .bg-black .font-display,
+:root[data-theme='vaporwave'] .bg-black.font-display {
+  color: var(--paper);
+  background: none;
+  animation: none;
+}
+
+@keyframes vapor-shimmer {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+/* ---------- Comic Sans Catastrophe ---------- */
+:root[data-theme='comic'] {
+  --ink: #1d1db8;
+  --paper: #fffef4;
+  --canvas: #ffe94f;
+  --panel: #fffbe3;
+  --muted: #ffd3ea;
+  --disabled: #eadfa8;
+  --accent: #ff3b30;
+  --danger: #e00000;
+  --texture: radial-gradient(rgba(255, 59, 48, 0.22) 1.5px, transparent 1.6px);
+  --texture-size: 12px 12px;
+  --theme-font-body: 'Comic Sans MS', 'Comic Sans', var(--font-comic-neue), 'Chalkboard SE', cursive;
+  --theme-font-display: 'Comic Sans MS', 'Comic Sans', var(--font-comic-neue), 'Chalkboard SE', cursive;
+  --graph-grid: #f2d66b;
+  --graph-axis: #1d1db8;
+  --graph-label: #1d1db8;
+  --series-1: #1d1db8;
+  --series-2: #ff3b30;
+  --series-3: #00a03c;
+  --series-4: #ff7a00;
+  --series-5: #b400c8;
+  --series-6: #0091d9;
+  --series-7: #7a4a00;
+  --series-8: #ff2a8a;
+  color-scheme: light;
+}
+
+:root[data-theme='comic'] .font-display {
+  text-shadow: 2px 2px 0 var(--accent);
+}
+
+:root[data-theme='comic'] .border {
+  border-width: 2px;
+}
+
+:root[data-theme='comic'] button:active {
+  animation: comic-boing 0.35s ease-out;
+}
+
+:root[data-theme='comic'] .grid > button:nth-child(odd) {
+  rotate: -0.8deg;
+}
+
+:root[data-theme='comic'] .grid > button:nth-child(even) {
+  rotate: 0.7deg;
+}
+
+:root[data-theme='comic'] h1.font-display {
+  animation: comic-wobble 3.2s ease-in-out infinite;
+  transform-origin: left center;
+}
+
+@keyframes comic-boing {
+  0% { transform: scale(1) rotate(0deg); }
+  40% { transform: scale(0.94) rotate(-2deg); }
+  70% { transform: scale(1.04) rotate(1.5deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes comic-wobble {
+  0%, 100% { transform: rotate(-1deg); }
+  50% { transform: rotate(1.2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme] *,
+  :root[data-theme] *::before,
+  :root[data-theme] *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* ---------- Shared surfaces ---------- */
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--theme-font-body);
+}
+
+.newsprint-page,
+.newsprint-header {
+  background-color: var(--canvas);
+  background-image: var(--texture);
+  background-size: var(--texture-size);
+  color: var(--ink);
 }
 
 .newsprint-sticky {
-  background-color: #f8f8f5;
-  color: #111;
-}
-
-.newsprint-header {
-  background-color: #f6f6f2;
-  background-image:
-    linear-gradient(rgba(0, 0, 0, 0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.02) 1px, transparent 1px);
-  background-size: 4px 4px, 4px 4px;
-}
-
-@media (prefers-color-scheme: dark) {
-  .newsprint-page,
-  .newsprint-nav,
-  .newsprint-sticky {
-    filter: invert(1) hue-rotate(180deg);
-  }
-
-  .newsprint-invert {
-    filter: invert(1) hue-rotate(180deg);
-  }
-
-  .newsprint-header {
-    background-color: #080908;
-    background-image:
-      linear-gradient(rgba(208, 217, 153, 0.07) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(208, 217, 153, 0.055) 1px, transparent 1px);
-  }
+  background-color: var(--panel);
+  color: var(--ink);
 }
 
 .choosy-dark {

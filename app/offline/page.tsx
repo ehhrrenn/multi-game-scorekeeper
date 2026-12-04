@@ -6,8 +6,8 @@
 
 export default function OfflinePage() {
   return (
-    <main className="min-h-screen bg-[#f6f6f2] text-[#111] flex flex-col items-center justify-center px-6 text-center newsprint-page">
-      <h1 className="text-3xl font-black tracking-tight leading-tight [font-family:Georgia,'Times_New_Roman',serif]">
+    <main className="min-h-screen bg-canvas text-black flex flex-col items-center justify-center px-6 text-center newsprint-page">
+      <h1 className="text-3xl font-black tracking-tight leading-tight font-display">
         You&rsquo;re offline
       </h1>
       <p className="mt-3 max-w-sm text-sm text-black/70">
@@ -17,7 +17,7 @@ export default function OfflinePage() {
       </p>
       <button
         onClick={() => window.location.reload()}
-        className="mt-6 px-5 py-2.5 bg-[#111] text-[#f6f6f2] text-sm font-bold uppercase tracking-wider rounded-full active:scale-95 transition-transform"
+        className="mt-6 px-5 py-2.5 bg-black text-canvas text-sm font-bold uppercase tracking-wider rounded-full active:scale-95 transition-transform"
       >
         Try again
       </button>
